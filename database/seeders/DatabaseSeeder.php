@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
         // 1. Users
         $admin = User::create([
             'name' => 'Agency Administrator',
-            'email' => 'admin@webotapp.com',
+            'email' => 'admin@thrumble.com',
             'phone' => '+91 98640 12345',
             'role' => 'admin',
             'password' => Hash::make('password'),
@@ -45,7 +45,7 @@ class DatabaseSeeder extends Seeder
 
         $hr = User::create([
             'name' => 'Priyanka Sharma',
-            'email' => 'hr@webotapp.com',
+            'email' => 'hr@thrumble.com',
             'phone' => '+91 98640 54321',
             'role' => 'hr_manager',
             'password' => Hash::make('password'),
@@ -54,7 +54,7 @@ class DatabaseSeeder extends Seeder
 
         $supervisor = User::create([
             'name' => 'Ramesh Bordoloi',
-            'email' => 'supervisor@webotapp.com',
+            'email' => 'supervisor@thrumble.com',
             'phone' => '+91 98640 98765',
             'role' => 'site_supervisor',
             'password' => Hash::make('password'),
@@ -63,7 +63,7 @@ class DatabaseSeeder extends Seeder
 
         $accountant = User::create([
             'name' => 'Vikram Singhania',
-            'email' => 'accounts@webotapp.com',
+            'email' => 'accounts@thrumble.com',
             'phone' => '+91 98640 67890',
             'role' => 'accountant',
             'password' => Hash::make('password'),
@@ -72,7 +72,7 @@ class DatabaseSeeder extends Seeder
 
         $operations = User::create([
             'name' => 'Anil Kalita',
-            'email' => 'operations@webotapp.com',
+            'email' => 'operations@thrumble.com',
             'phone' => '+91 98640 11223',
             'role' => 'operations_manager',
             'password' => Hash::make('password'),
@@ -81,15 +81,15 @@ class DatabaseSeeder extends Seeder
 
         // 2. Business Settings
         $settingsData = [
-            'software_logo_name' => 'WeBotApp',
-            'agency_name' => 'WeBotApp Security Services Pvt. Ltd.',
+            'software_logo_name' => 'thrumble.security-agency',
+            'agency_name' => 'thrumble.security-agency',
             'agency_tagline' => 'Vigilant, Disciplined & Reliable Security Solutions',
             'agency_phone' => '+91 98640 12345',
-            'agency_email' => 'contact@webotapp.com',
+            'agency_email' => 'contact@thrumble.com',
             'agency_address' => 'Plot 42, G.S. Road, Christian Basti, Guwahati, Assam - 781005',
             'agency_gstin' => '18AABCG1234F1Z8',
-            'invoice_prefix' => 'GSS-INV',
-            'invoice_footer' => 'Thank you for choosing WeBotApp Security Services. For billing inquiries, email accounts@webotapp.com.',
+            'invoice_prefix' => 'TSA-INV',
+            'invoice_footer' => 'Thank you for choosing thrumble.security-agency. For billing inquiries, email accounts@thrumble.com.',
             'currency_symbol' => '₹',
             'currency_code' => 'INR',
             'default_shift_hours' => '8',
@@ -1028,7 +1028,7 @@ class DatabaseSeeder extends Seeder
         // 13. Invoices & Billing
         // Invoice 1: Tech Park - Paid
         $inv1 = Invoice::create([
-            'invoice_number' => 'GSS-INV-2026-101',
+            'invoice_number' => 'TSA-INV-2026-101',
             'client_id' => $client1->id,
             'site_id' => $site1->id,
             'billing_period' => 'October 2026',
@@ -1058,13 +1058,13 @@ class DatabaseSeeder extends Seeder
             'amount' => 94400.00,
             'payment_mode' => 'bank_transfer',
             'transaction_reference' => 'HDFC-RTGS-9812401',
-            'notes' => 'Full payment against GSS-INV-2026-101',
+            'notes' => 'Full payment against TSA-INV-2026-101',
             'recorded_by_id' => $accountant->id,
         ]);
 
         // Invoice 2: Brahmaputra Heights - Partially Paid
         $inv2 = Invoice::create([
-            'invoice_number' => 'GSS-INV-2026-102',
+            'invoice_number' => 'TSA-INV-2026-102',
             'client_id' => $client2->id,
             'site_id' => $site2->id,
             'billing_period' => 'October 2026',
@@ -1099,7 +1099,7 @@ class DatabaseSeeder extends Seeder
 
         // Invoice 3: Kamakhya Mega Warehousing - Sent (Outstanding)
         Invoice::create([
-            'invoice_number' => 'GSS-INV-2026-103',
+            'invoice_number' => 'TSA-INV-2026-103',
             'client_id' => $client3->id,
             'site_id' => $site3->id,
             'billing_period' => 'October 2026',
@@ -1124,7 +1124,7 @@ class DatabaseSeeder extends Seeder
 
         // Invoice 4: Silver Square Mall - Overdue
         Invoice::create([
-            'invoice_number' => 'GSS-INV-2026-094',
+            'invoice_number' => 'TSA-INV-2026-094',
             'client_id' => $client4->id,
             'site_id' => $site4->id,
             'billing_period' => 'September 2026',

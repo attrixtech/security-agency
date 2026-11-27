@@ -42,14 +42,14 @@ class SettingsManager extends Component
         $this->email = $user->email;
         $this->phone = $user->phone;
 
-        $this->software_logo_name = Setting::get('software_logo_name', 'WeBotApp');
-        $this->agency_name = Setting::get('agency_name', 'WeBotApp Security Services Pvt. Ltd.');
+        $this->software_logo_name = Setting::get('software_logo_name', 'thrumble.security-agency');
+        $this->agency_name = Setting::get('agency_name', 'thrumble.security-agency');
         $this->agency_tagline = Setting::get('agency_tagline', '');
         $this->agency_phone = Setting::get('agency_phone', '');
         $this->agency_email = Setting::get('agency_email', '');
         $this->agency_address = Setting::get('agency_address', '');
         $this->agency_gstin = Setting::get('agency_gstin', '');
-        $this->invoice_prefix = Setting::get('invoice_prefix', 'GSS-INV');
+        $this->invoice_prefix = Setting::get('invoice_prefix', 'TSA-INV');
         $this->invoice_footer = Setting::get('invoice_footer', '');
         $this->default_shift_hours = Setting::get('default_shift_hours', '8');
         $this->overtime_multiplier = Setting::get('overtime_multiplier', '1.5');

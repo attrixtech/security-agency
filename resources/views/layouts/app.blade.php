@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Dashboard' }} - {{ \App\Models\Setting::get('agency_name', 'WeBotApp Security Agency Manager') }}</title>
+    <title>{{ $title ?? 'Dashboard' }} - {{ \App\Models\Setting::get('agency_name', 'thrumble.security-agency') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -34,7 +34,7 @@
                     </svg>
                 </div>
                 <div class="truncate">
-                    <span class="font-bold text-xs text-slate-900 block leading-tight truncate">{{ \App\Models\Setting::get('software_logo_name', 'WeBotApp') }}</span>
+                    <span class="font-bold text-xs text-slate-900 block leading-tight truncate">{{ \App\Models\Setting::get('software_logo_name', 'thrumble.security-agency') }}</span>
                     <span class="text-[10px] text-slate-500 font-medium tracking-tight">Agency Manager</span>
                 </div>
             </a>
@@ -159,9 +159,19 @@
         @endif
 
         <!-- PAGE BODY -->
-        <main class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100">
-            {{ $slot ?? '' }}
-            @yield('content')
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 bg-slate-100 flex flex-col">
+            <div class="flex-1">
+                {{ $slot ?? '' }}
+                @yield('content')
+            </div>
+            <footer class="mt-6 pt-3 border-t border-slate-200 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 no-print">
+                <span>&copy; {{ date('Y') }} thrumble.security-agency</span>
+                <span>
+                    Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 underline">Attrix Technologies</a>
+                    &bull;
+                    Marketing by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 underline">Infusionn Pvt. Ltd.</a>
+                </span>
+            </footer>
         </main>
     </div>
 

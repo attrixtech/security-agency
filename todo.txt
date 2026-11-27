@@ -1,4 +1,4 @@
-# Project: WeBotApp Security Agency Manager
+# Project: thrumble.security-agency
 
 Build a complete, lightweight Security Agency Management Software using Laravel, MySQL, Livewire and Tailwind CSS.
 

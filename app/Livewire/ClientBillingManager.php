@@ -114,7 +114,7 @@ class ClientBillingManager extends Component
         $sgst = $gstAmount / 2;
         $total = $subtotal + $gstAmount;
 
-        $prefix = Setting::get('invoice_prefix', 'GSS-INV');
+        $prefix = Setting::get('invoice_prefix', 'TSA-INV');
         $latest = Invoice::orderBy('id', 'desc')->first();
         $nextNum = $latest ? ($latest->id + 1) : 101;
         $invNumber = sprintf('%s-%s-%03d', $prefix, date('Y'), $nextNum);

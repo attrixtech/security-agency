@@ -1,4 +1,4 @@
-# WeBotApp Security Agency Manager
+# thrumble.security-agency
 
 ![Laravel](https://img.shields.io/badge/Laravel-13.x-FF2D20?style=flat-square&logo=laravel&logoColor=white)
 ![Livewire](https://img.shields.io/badge/Livewire-4.x-4E56A6?style=flat-square&logo=livewire&logoColor=white)
@@ -8,16 +8,6 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg?style=flat-square)
 
 A complete, compact, production-oriented **Security Agency Management Software** built with **Laravel 13**, **Livewire 4**, **Tailwind CSS 4**, and **MySQL** for Indian private security agencies.
-
-## Screenshots
-
-| Operations Dashboard | Security Guard Management |
-| :---: | :---: |
-| ![Operations Dashboard](docs/screenshots/dashboard.jpg) | ![Security Guard Management](docs/screenshots/guards.jpg) |
-
-| Client Management | Deployment Sites |
-| :---: | :---: |
-| ![Client Management](docs/screenshots/clients.jpg) | ![Deployment Sites](docs/screenshots/sites.jpg) |
 
 ## Features
 - **Dashboard**: Real-time guard counts, deployment status, attendance summary, pending salaries, outstanding invoices, contract renewal alerts, and audit logs.
@@ -33,8 +23,8 @@ A complete, compact, production-oriented **Security Agency Management Software**
 
 1. **Clone / Navigate to project**:
    ```bash
-   git clone https://github.com/webotapp-academy/security-agency-erp.git
-   cd security-agency-erp
+   git clone <repository-url>
+   cd security-agency
    ```
 2. **Install dependencies**:
    ```bash
@@ -53,11 +43,15 @@ A complete, compact, production-oriented **Security Agency Management Software**
    ```
 
 ## Demo Credentials (Password: `password`)
-- **Administrator**: `admin@webotapp.com`
-- **HR Manager**: `hr@webotapp.com`
-- **Site Supervisor**: `supervisor@webotapp.com`
-- **Accountant**: `accounts@webotapp.com`
-- **Operations Manager**: `operations@webotapp.com`
+- **Administrator**: `admin@thrumble.com`
+- **HR Manager**: `hr@thrumble.com`
+- **Site Supervisor**: `supervisor@thrumble.com`
+- **Accountant**: `accounts@thrumble.com`
+- **Operations Manager**: `operations@thrumble.com`
+
+## Credits
+- **Developed by**: [Attrix Technologies](https://www.attrixtech.com)
+- **Marketing by**: [Infusionn Pvt. Ltd.](https://www.infusionn.in)
 
 ## License
 

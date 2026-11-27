@@ -29,7 +29,7 @@ class ReportsManager extends Component
 
     public function exportCsv()
     {
-        $filename = "webotapp_{$this->reportType}_report_" . date('Ymd_His') . ".csv";
+        $filename = "thrumble_security_agency_{$this->reportType}_report_" . date('Ymd_His') . ".csv";
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
