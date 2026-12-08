@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login - thrumble.security-agency</title>
+    <title>Login - {{ \App\Models\Setting::get('agency_name', config('branding.name')) }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="h-full flex items-center justify-center py-8 px-4 sm:px-6 lg:px-8 text-slate-800 antialiased text-[13px]">
@@ -15,8 +15,8 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                 </svg>
             </div>
-            <h1 class="text-base font-bold text-slate-900 tracking-tight">{{ \App\Models\Setting::get('software_logo_name', 'thrumble.security-agency') }}</h1>
-            <p class="text-xs text-slate-500 font-medium">Agency Operations & Guard Management Portal</p>
+            <h1 class="text-base font-bold text-slate-900 tracking-tight">{{ \App\Models\Setting::get('software_logo_name', config('branding.name')) }}</h1>
+            <p class="text-xs text-slate-500 font-medium">{{ \App\Models\Setting::get('agency_tagline') ?: config('branding.tagline') }}</p>
         </div>
 
         <!-- Login Card -->
@@ -39,7 +39,7 @@
                 @csrf
                 <div>
                     <label for="email" class="block text-xs font-medium text-slate-700 mb-1">Email Address</label>
-                    <input id="email" name="email" type="email" required autocomplete="email" value="{{ old('email', 'admin@thrumble.com') }}"
+                    <input id="email" name="email" type="email" required autocomplete="email" value="{{ old('email', \App\Support\CountryProfile::demoEmail('admin')) }}"
                            class="w-full px-2.5 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded focus:bg-white focus:outline-none focus:ring-1 focus:ring-slate-900 focus:border-slate-900 transition">
                 </div>
 
@@ -66,38 +66,61 @@
             <!-- Quick Demo Accounts -->
             <div class="mt-5 pt-4 border-t border-slate-200">
                 <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-2 text-center">Quick Demo Login (Password: <span class="font-mono text-slate-700">password</span>)</p>
+                @php
+                    $demoAdmin = \App\Support\CountryProfile::demoEmail('admin');
+                    $demoHr = \App\Support\CountryProfile::demoEmail('hr');
+                    $demoSupervisor = \App\Support\CountryProfile::demoEmail('supervisor');
+                    $demoAccounts = \App\Support\CountryProfile::demoEmail('accounts');
+                    $demoOperations = \App\Support\CountryProfile::demoEmail('operations');
+                @endphp
                 <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-                    <button type="button" onclick="fillCreds('admin@thrumble.com')" class="text-left px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition">
+                    <button type="button" onclick="fillCreds('{{ $demoAdmin }}')" class="text-left px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition">
                         <span class="font-semibold text-slate-800 block">Administrator</span>
-                        <span class="text-slate-500 truncate block text-[10px]">admin@thrumble.com</span>
+                        <span class="text-slate-500 truncate block text-[10px]">{{ $demoAdmin }}</span>
                     </button>
-                    <button type="button" onclick="fillCreds('hr@thrumble.com')" class="text-left px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition">
+                    <button type="button" onclick="fillCreds('{{ $demoHr }}')" class="text-left px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition">
                         <span class="font-semibold text-slate-800 block">HR Manager</span>
-                        <span class="text-slate-500 truncate block text-[10px]">hr@thrumble.com</span>
+                        <span class="text-slate-500 truncate block text-[10px]">{{ $demoHr }}</span>
                     </button>
-                    <button type="button" onclick="fillCreds('supervisor@thrumble.com')" class="text-left px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition">
+                    <button type="button" onclick="fillCreds('{{ $demoSupervisor }}')" class="text-left px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition">
                         <span class="font-semibold text-slate-800 block">Site Supervisor</span>
-                        <span class="text-slate-500 truncate block text-[10px]">supervisor@thrumble.com</span>
+                        <span class="text-slate-500 truncate block text-[10px]">{{ $demoSupervisor }}</span>
                     </button>
-                    <button type="button" onclick="fillCreds('accounts@thrumble.com')" class="text-left px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition">
+                    <button type="button" onclick="fillCreds('{{ $demoAccounts }}')" class="text-left px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition">
                         <span class="font-semibold text-slate-800 block">Accountant</span>
-                        <span class="text-slate-500 truncate block text-[10px]">accounts@thrumble.com</span>
+                        <span class="text-slate-500 truncate block text-[10px]">{{ $demoAccounts }}</span>
                     </button>
-                    <button type="button" onclick="fillCreds('operations@thrumble.com')" class="col-span-2 text-left px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition">
+                    <button type="button" onclick="fillCreds('{{ $demoOperations }}')" class="col-span-2 text-left px-2 py-1.5 rounded border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition">
                         <span class="font-semibold text-slate-800 block">Operations Manager</span>
-                        <span class="text-slate-500 truncate block text-[10px]">operations@thrumble.com</span>
+                        <span class="text-slate-500 truncate block text-[10px]">{{ $demoOperations }}</span>
                     </button>
                 </div>
             </div>
         </div>
 
         <div class="text-center text-[11px] text-slate-500 space-y-1">
-            <p>thrumble.security-agency &bull; v1.0.0</p>
-            <p>
-                Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 underline">Attrix Technologies</a>
-                &bull;
-                Marketing by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 underline">Infusionn Pvt. Ltd.</a>
-            </p>
+            <p>{{ config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name')) }}</p>
+            @if (config('branding.footer.show_credits') && (filled(config('branding.footer.credit_text')) || filled(config('branding.footer.secondary_credit_text'))))
+                <p>
+                    @if (filled(config('branding.footer.credit_text')))
+                        @if (filled(config('branding.footer.credit_url')))
+                            <a href="{{ config('branding.footer.credit_url') }}" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 underline">{{ config('branding.footer.credit_text') }}</a>
+                        @else
+                            <span class="font-medium text-slate-700">{{ config('branding.footer.credit_text') }}</span>
+                        @endif
+                    @endif
+                    @if (filled(config('branding.footer.credit_text')) && filled(config('branding.footer.secondary_credit_text')))
+                        &bull;
+                    @endif
+                    @if (filled(config('branding.footer.secondary_credit_text')))
+                        @if (filled(config('branding.footer.secondary_credit_url')))
+                            <a href="{{ config('branding.footer.secondary_credit_url') }}" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 underline">{{ config('branding.footer.secondary_credit_text') }}</a>
+                        @else
+                            <span class="font-medium text-slate-700">{{ config('branding.footer.secondary_credit_text') }}</span>
+                        @endif
+                    @endif
+                </p>
+            @endif
         </div>
     </div>
 

@@ -71,7 +71,8 @@ class ExpenseManager extends Component
             'created_by_id' => Auth::id(),
         ]);
 
-        AuditLog::log('expense_recorded', 'expenses', $expense->id, "Recorded expense {$expense->expense_code} of ₹{$this->amount} to {$this->payee}");
+        $cur = \App\Models\Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol());
+        AuditLog::log('expense_recorded', 'expenses', $expense->id, "Recorded expense {$expense->expense_code} of {$cur}{$this->amount} to {$this->payee}");
         session()->flash('success', "Expense {$expense->expense_code} recorded.");
         $this->showCreateModal = false;
     }

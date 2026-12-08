@@ -195,7 +195,8 @@ class PayrollManager extends Component
             }
         }
 
-        AuditLog::log('salary_disbursed', 'payroll', $payroll->id, "Disbursed ₹{$payroll->net_salary} to {$payroll->securityGuard->full_name} via {$this->payment_mode}");
+        $cur = \App\Models\Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol());
+        AuditLog::log('salary_disbursed', 'payroll', $payroll->id, "Disbursed {$cur}{$payroll->net_salary} to {$payroll->securityGuard->full_name} via {$this->payment_mode}");
         session()->flash('success', "Salary marked as PAID for {$payroll->securityGuard->full_name}.");
 
         $this->showDisburseModal = false;

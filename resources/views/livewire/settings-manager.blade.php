@@ -50,19 +50,19 @@
         </div>
     @elseif ($activeTab === 'business')
         <div class="bg-white border border-slate-200 rounded shadow-xs p-4">
-            <h3 class="font-bold text-xs text-slate-900 uppercase border-b border-slate-200 pb-2 mb-3">Agency Business Settings (INR)</h3>
+            <h3 class="font-bold text-xs text-slate-900 uppercase border-b border-slate-200 pb-2 mb-3">Agency Business Settings ({{ \App\Models\Setting::get('currency_code', \App\Support\CountryProfile::currencyCode()) }})</h3>
             <form wire:submit="saveBusinessSettings" class="space-y-3 text-xs">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label class="block font-medium text-slate-700 mb-0.5">Software Logo Name *</label>
-                        <input type="text" wire:model="software_logo_name" required placeholder="e.g. thrumble.security-agency" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded">
+                        <input type="text" wire:model="software_logo_name" required placeholder="e.g. {{ config('branding.name') }}" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded">
                     </div>
                     <div>
                         <label class="block font-medium text-slate-700 mb-0.5">Agency Name *</label>
                         <input type="text" wire:model="agency_name" required class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded">
                     </div>
                     <div>
-                        <label class="block font-medium text-slate-700 mb-0.5">GSTIN</label>
+                        <label class="block font-medium text-slate-700 mb-0.5">{{ \App\Support\CountryProfile::taxIdLabel() }}</label>
                         <input type="text" wire:model="agency_gstin" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded font-mono uppercase">
                     </div>
                     <div>

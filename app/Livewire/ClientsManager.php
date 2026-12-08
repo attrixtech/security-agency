@@ -30,8 +30,13 @@ class ClientsManager extends Component
     public $email = '';
     public $billing_address = '';
     public $gstin = '';
-    public $state = 'Assam';
+    public $state = '';
     public $pincode = '';
+
+    public function mount()
+    {
+        $this->state = \App\Support\CountryProfile::state();
+    }
     public $contract_start_date = '';
     public $contract_end_date = '';
     public $contract_amount = 0;
@@ -158,7 +163,7 @@ class ClientsManager extends Component
         $this->email = '';
         $this->billing_address = '';
         $this->gstin = '';
-        $this->state = 'Assam';
+        $this->state = \App\Support\CountryProfile::state();
         $this->pincode = '';
         $this->contract_start_date = '';
         $this->contract_end_date = '';

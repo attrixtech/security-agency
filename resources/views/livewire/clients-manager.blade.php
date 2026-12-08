@@ -1,4 +1,8 @@
 <div class="space-y-3.5">
+    @php
+        $cur = \App\Models\Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol());
+        $taxIdLabel = \App\Support\CountryProfile::taxIdLabel();
+    @endphp
 
     <!-- TOP CONTROLS & FILTER BAR -->
     <div class="bg-white p-3 rounded border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
@@ -71,14 +75,14 @@
                                 @endif
                             </td>
                             <td>
-                                <span class="font-bold text-slate-900 text-xs">₹{{ number_format($cl->contract_amount) }}</span>
+                                <span class="font-bold text-slate-900 text-xs">{{ $cur }}{{ number_format($cl->contract_amount) }}</span>
                                 <span class="text-[10px] text-slate-400 block">{{ $cl->payment_terms }}</span>
                             </td>
                             <td>
                                 @if ($cl->outstanding_balance > 0)
-                                    <span class="font-bold text-rose-700 text-xs">₹{{ number_format($cl->outstanding_balance) }}</span>
+                                    <span class="font-bold text-rose-700 text-xs">{{ $cur }}{{ number_format($cl->outstanding_balance) }}</span>
                                 @else
-                                    <span class="text-emerald-700 font-semibold text-xs">₹0.00 (Clear)</span>
+                                    <span class="text-emerald-700 font-semibold text-xs">{{ $cur }}0.00 (Clear)</span>
                                 @endif
                             </td>
                             <td>
@@ -148,7 +152,7 @@
                             <input type="email" wire:model="email" class="w-full px-2 py-1 bg-white border border-slate-300 rounded">
                         </div>
                         <div>
-                            <label class="block font-medium text-slate-700 mb-0.5">GSTIN Number</label>
+                            <label class="block font-medium text-slate-700 mb-0.5">{{ $taxIdLabel }} Number</label>
                             <input type="text" wire:model="gstin" placeholder="18AAB..." class="w-full px-2 py-1 bg-white border border-slate-300 rounded font-mono uppercase">
                         </div>
                         <div class="sm:col-span-2">
@@ -172,7 +176,7 @@
                             <input type="date" wire:model="contract_end_date" class="w-full px-2 py-1 bg-white border border-slate-300 rounded">
                         </div>
                         <div>
-                            <label class="block font-medium text-slate-700 mb-0.5">Annual Contract Value (₹) *</label>
+                            <label class="block font-medium text-slate-700 mb-0.5">Annual Contract Value ({{ $cur }}) *</label>
                             <input type="number" step="0.01" wire:model="contract_amount" class="w-full px-2 py-1 bg-white border border-slate-300 rounded">
                         </div>
                         <div>
@@ -229,14 +233,14 @@
                             <span class="block text-slate-600 font-mono text-[11px]">{{ $selectedClient->phone }}</span>
                         </div>
                         <div>
-                            <span class="text-slate-500 block text-[11px]">GSTIN & State</span>
+                            <span class="text-slate-500 block text-[11px]">{{ $taxIdLabel }} & State</span>
                             <span class="font-mono font-semibold text-slate-800">{{ $selectedClient->gstin ?? 'Unregistered' }}</span>
                             <span class="block text-slate-600 text-[11px]">{{ $selectedClient->state }}</span>
                         </div>
                         <div>
                             <span class="text-slate-500 block text-[11px]">Outstanding Dues</span>
                             <span class="font-bold text-base {{ $selectedClient->outstanding_balance > 0 ? 'text-rose-700' : 'text-emerald-700' }}">
-                                ₹{{ number_format($selectedClient->outstanding_balance) }}
+                                {{ $cur }}{{ number_format($selectedClient->outstanding_balance) }}
                             </span>
                         </div>
                     </div>
@@ -286,9 +290,9 @@
                                         <tr class="border-b border-slate-100">
                                             <td class="font-mono font-medium">{{ $inv->invoice_number }}</td>
                                             <td>{{ $inv->billing_period }}</td>
-                                            <td class="font-bold">₹{{ number_format($inv->total_amount) }}</td>
-                                            <td class="text-emerald-700">₹{{ number_format($inv->paid_amount) }}</td>
-                                            <td class="text-rose-700 font-semibold">₹{{ number_format($inv->balance_amount) }}</td>
+                                            <td class="font-bold">{{ $cur }}{{ number_format($inv->total_amount) }}</td>
+                                            <td class="text-emerald-700">{{ $cur }}{{ number_format($inv->paid_amount) }}</td>
+                                            <td class="text-rose-700 font-semibold">{{ $cur }}{{ number_format($inv->balance_amount) }}</td>
                                             <td><span class="capitalize text-[10px] font-semibold">{{ $inv->status }}</span></td>
                                         </tr>
                                     @empty

@@ -1,20 +1,26 @@
 <div class="space-y-3.5">
+    @php
+        $cur = \App\Models\Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol());
+        $taxLabel = \App\Support\CountryProfile::taxLabel();
+        $taxIdLabel = \App\Support\CountryProfile::taxIdLabel();
+        $taxRateDefault = rtrim(rtrim(number_format(\App\Support\CountryProfile::taxRate(), 2), '0'), '.');
+    @endphp
 
     <!-- METRICS CARDS -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 no-print">
         <div class="bg-white p-3 rounded border border-slate-200 shadow-xs">
             <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Total Invoiced</span>
-            <div class="mt-1 text-base font-bold text-slate-900">₹{{ number_format($totalBilled) }}</div>
+            <div class="mt-1 text-base font-bold text-slate-900">{{ $cur }}{{ number_format($totalBilled) }}</div>
             <span class="text-[10px] text-slate-400">Cumulative billings</span>
         </div>
         <div class="bg-white p-3 rounded border border-slate-200 shadow-xs">
             <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Collections Received</span>
-            <div class="mt-1 text-base font-bold text-emerald-700">₹{{ number_format($totalReceived) }}</div>
+            <div class="mt-1 text-base font-bold text-emerald-700">{{ $cur }}{{ number_format($totalReceived) }}</div>
             <span class="text-[10px] text-emerald-600 font-semibold">Cleared into bank</span>
         </div>
         <div class="bg-white p-3 rounded border border-slate-200 shadow-xs">
             <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Outstanding Dues</span>
-            <div class="mt-1 text-base font-bold text-rose-700">₹{{ number_format($totalOutstanding) }}</div>
+            <div class="mt-1 text-base font-bold text-rose-700">{{ $cur }}{{ number_format($totalOutstanding) }}</div>
             <span class="text-[10px] text-slate-400">Client receivable</span>
         </div>
         <div class="bg-white p-3 rounded border border-slate-200 shadow-xs">
@@ -68,7 +74,7 @@
                         <th>Billing Month</th>
                         <th>Manned Guards</th>
                         <th>Subtotal</th>
-                        <th>GST (18%)</th>
+                        <th>{{ $taxLabel }} ({{ $taxRateDefault }}%)</th>
                         <th>Total Amount</th>
                         <th>Balance Due</th>
                         <th>Status</th>
@@ -85,14 +91,14 @@
                             </td>
                             <td class="font-sans text-slate-700">{{ $inv->billing_period }}</td>
                             <td class="text-slate-800">{{ $inv->guard_count }} Guards</td>
-                            <td>₹{{ number_format($inv->subtotal) }}</td>
-                            <td class="text-slate-500">₹{{ number_format($inv->cgst_amount + $inv->sgst_amount) }}</td>
-                            <td class="font-bold text-slate-900">₹{{ number_format($inv->total_amount) }}</td>
+                            <td>{{ $cur }}{{ number_format($inv->subtotal) }}</td>
+                            <td class="text-slate-500">{{ $cur }}{{ number_format($inv->cgst_amount + $inv->sgst_amount + $inv->igst_amount) }}</td>
+                            <td class="font-bold text-slate-900">{{ $cur }}{{ number_format($inv->total_amount) }}</td>
                             <td>
                                 @if ($inv->balance_amount > 0)
-                                    <span class="font-bold text-rose-700">₹{{ number_format($inv->balance_amount) }}</span>
+                                    <span class="font-bold text-rose-700">{{ $cur }}{{ number_format($inv->balance_amount) }}</span>
                                 @else
-                                    <span class="text-emerald-700 font-semibold">₹0 (Paid)</span>
+                                    <span class="text-emerald-700 font-semibold">{{ $cur }}0 (Paid)</span>
                                 @endif
                             </td>
                             <td class="font-sans">
@@ -181,18 +187,18 @@
 
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block font-medium text-slate-700 mb-0.5">Rate Per Guard (₹/month) *</label>
+                            <label class="block font-medium text-slate-700 mb-0.5">Rate Per Guard ({{ $cur }}/month) *</label>
                             <input type="number" step="100" wire:model="rate_per_guard" required class="w-full px-2 py-1 bg-white border border-slate-300 rounded font-mono">
                         </div>
                         <div>
-                            <label class="block font-medium text-slate-700 mb-0.5">GST Rate (%)</label>
+                            <label class="block font-medium text-slate-700 mb-0.5">{{ $taxLabel }} Rate (%)</label>
                             <input type="number" step="0.5" wire:model="gst_rate" class="w-full px-2 py-1 bg-white border border-slate-300 rounded font-mono">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
                         <div>
-                            <label class="block font-medium text-slate-700 mb-0.5">Additional Charges (₹)</label>
+                            <label class="block font-medium text-slate-700 mb-0.5">Additional Charges ({{ $cur }})</label>
                             <input type="number" step="100" wire:model="additional_charges" class="w-full px-2 py-1 bg-white border border-slate-300 rounded font-mono">
                         </div>
                         <div>
@@ -235,11 +241,11 @@
                 <form wire:submit="recordInvoicePayment" class="p-4 space-y-3 text-xs">
                     <div class="p-2.5 bg-slate-50 border border-slate-200 rounded">
                         <span class="text-slate-500 block text-[10px]">Invoice Balance Due:</span>
-                        <span class="font-bold text-base text-rose-700 font-mono">₹{{ number_format($selectedInvoice->balance_amount) }}</span>
+                        <span class="font-bold text-base text-rose-700 font-mono">{{ $cur }}{{ number_format($selectedInvoice->balance_amount) }}</span>
                     </div>
 
                     <div>
-                        <label class="block font-medium text-slate-700 mb-0.5">Payment Received Amount (₹) *</label>
+                        <label class="block font-medium text-slate-700 mb-0.5">Payment Received Amount ({{ $cur }}) *</label>
                         <input type="number" step="0.01" wire:model="payment_amount" required class="w-full px-2 py-1 bg-white border border-slate-300 rounded font-mono font-bold">
                     </div>
 
@@ -294,10 +300,10 @@
                     <!-- Invoice Header -->
                     <div class="flex justify-between items-start border-b border-slate-300 pb-4">
                         <div>
-                            <h2 class="text-base font-bold text-slate-900 uppercase tracking-tight">{{ \App\Models\Setting::get('agency_name', 'thrumble.security-agency') }}</h2>
-                            <p class="text-[11px] text-slate-600">Plot 42, G.S. Road, Christian Basti, Guwahati, Assam - 781005</p>
-                            <p class="text-[11px] text-slate-600">GSTIN: <span class="font-mono font-bold">18AABCG1234F1Z8</span> &bull; State: Assam (18)</p>
-                            <p class="text-[11px] text-slate-500">Email: {{ \App\Models\Setting::get('agency_email', 'accounts@thrumble.com') }} &bull; Ph: {{ \App\Models\Setting::get('agency_phone', '+91 98640 12345') }}</p>
+                            <h2 class="text-base font-bold text-slate-900 uppercase tracking-tight">{{ \App\Models\Setting::get('agency_name', config('branding.name')) }}</h2>
+                            <p class="text-[11px] text-slate-600">{{ \App\Models\Setting::get('agency_address', \App\Support\CountryProfile::fullAddress()) }}</p>
+                            <p class="text-[11px] text-slate-600">{{ $taxIdLabel }}: <span class="font-mono font-bold">{{ \App\Models\Setting::get('agency_gstin', \App\Support\CountryProfile::taxId()) ?: 'N/A' }}</span> &bull; State/Region: {{ \App\Support\CountryProfile::state() }}</p>
+                            <p class="text-[11px] text-slate-500">Email: {{ \App\Models\Setting::get('agency_email', \App\Support\CountryProfile::brandEmail('billing')) }} &bull; Ph: {{ \App\Models\Setting::get('agency_phone', \App\Support\CountryProfile::phone()) }}</p>
                         </div>
                         <div class="text-right">
                             <h3 class="text-lg font-bold text-slate-900 uppercase tracking-wider">TAX INVOICE</h3>
@@ -314,8 +320,8 @@
                             <div class="font-bold text-slate-900 text-xs">{{ $selectedInvoice->client->client_name }}</div>
                             <div class="text-slate-700">{{ $selectedInvoice->client->company_name }}</div>
                             <div class="text-slate-600">{{ $selectedInvoice->client->billing_address }}</div>
-                            <div class="text-slate-700 mt-0.5">GSTIN: <span class="font-mono font-semibold">{{ $selectedInvoice->client->gstin ?? 'N/A' }}</span></div>
-                            <div class="text-slate-600">State: {{ $selectedInvoice->client->state }}</div>
+                            <div class="text-slate-700 mt-0.5">{{ $taxIdLabel }}: <span class="font-mono font-semibold">{{ $selectedInvoice->client->gstin ?? 'N/A' }}</span></div>
+                            <div class="text-slate-600">State/Region: {{ $selectedInvoice->client->state }}</div>
                         </div>
                         <div>
                             <span class="text-slate-500 uppercase font-bold text-[10px] block mb-1">Deployment Details:</span>
@@ -332,10 +338,10 @@
                             <thead>
                                 <tr class="bg-slate-100 border-b border-slate-300 font-bold text-slate-700">
                                     <th class="p-2 w-10">#</th>
-                                    <th class="p-2">Description of Services (SAC: 998529)</th>
+                                    <th class="p-2">Description of Services</th>
                                     <th class="p-2 text-center">Qty (Guards)</th>
-                                    <th class="p-2 text-right">Unit Rate (₹)</th>
-                                    <th class="p-2 text-right">Taxable Amount (₹)</th>
+                                    <th class="p-2 text-right">Unit Rate ({{ $cur }})</th>
+                                    <th class="p-2 text-right">Taxable Amount ({{ $cur }})</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200">
@@ -346,8 +352,8 @@
                                         <div class="text-[10px] text-slate-500">For the billing cycle: {{ $selectedInvoice->billing_period }}</div>
                                     </td>
                                     <td class="p-2 text-center font-mono">{{ $selectedInvoice->guard_count }}</td>
-                                    <td class="p-2 text-right font-mono">₹{{ number_format($selectedInvoice->rate_per_guard, 2) }}</td>
-                                    <td class="p-2 text-right font-mono font-semibold">₹{{ number_format($selectedInvoice->guard_count * $selectedInvoice->rate_per_guard, 2) }}</td>
+                                    <td class="p-2 text-right font-mono">{{ $cur }}{{ number_format($selectedInvoice->rate_per_guard, 2) }}</td>
+                                    <td class="p-2 text-right font-mono font-semibold">{{ $cur }}{{ number_format($selectedInvoice->guard_count * $selectedInvoice->rate_per_guard, 2) }}</td>
                                 </tr>
                                 @if ($selectedInvoice->additional_charges > 0)
                                     <tr>
@@ -357,8 +363,8 @@
                                             <div class="text-[10px] text-slate-500">{{ $selectedInvoice->additional_charges_desc ?? 'Special equipment and patrol' }}</div>
                                         </td>
                                         <td class="p-2 text-center font-mono">1</td>
-                                        <td class="p-2 text-right font-mono">₹{{ number_format($selectedInvoice->additional_charges, 2) }}</td>
-                                        <td class="p-2 text-right font-mono font-semibold">₹{{ number_format($selectedInvoice->additional_charges, 2) }}</td>
+                                        <td class="p-2 text-right font-mono">{{ $cur }}{{ number_format($selectedInvoice->additional_charges, 2) }}</td>
+                                        <td class="p-2 text-right font-mono font-semibold">{{ $cur }}{{ number_format($selectedInvoice->additional_charges, 2) }}</td>
                                     </tr>
                                 @endif
                             </tbody>
@@ -370,27 +376,40 @@
                         <div class="w-72 space-y-1.5 text-xs">
                             <div class="flex justify-between text-slate-600">
                                 <span>Subtotal (Taxable Value):</span>
-                                <span class="font-mono font-semibold text-slate-900">₹{{ number_format($selectedInvoice->subtotal, 2) }}</span>
+                                <span class="font-mono font-semibold text-slate-900">{{ $cur }}{{ number_format($selectedInvoice->subtotal, 2) }}</span>
                             </div>
-                            <div class="flex justify-between text-slate-600">
-                                <span>CGST (9%):</span>
-                                <span class="font-mono">₹{{ number_format($selectedInvoice->cgst_amount, 2) }}</span>
-                            </div>
-                            <div class="flex justify-between text-slate-600">
-                                <span>SGST (9%):</span>
-                                <span class="font-mono">₹{{ number_format($selectedInvoice->sgst_amount, 2) }}</span>
-                            </div>
+                            @php
+                                $invTaxRate = (float) ($selectedInvoice->gst_rate ?? \App\Support\CountryProfile::taxRate());
+                                $halfTaxRate = rtrim(rtrim(number_format($invTaxRate / 2, 2), '0'), '.');
+                                $fullTaxRate = rtrim(rtrim(number_format($invTaxRate, 2), '0'), '.');
+                                $totalTaxAmt = (float) $selectedInvoice->cgst_amount + (float) $selectedInvoice->sgst_amount + (float) $selectedInvoice->igst_amount;
+                            @endphp
+                            @if (\App\Support\CountryProfile::code() === 'IN')
+                                <div class="flex justify-between text-slate-600">
+                                    <span>CGST ({{ $halfTaxRate }}%):</span>
+                                    <span class="font-mono">{{ $cur }}{{ number_format($selectedInvoice->cgst_amount, 2) }}</span>
+                                </div>
+                                <div class="flex justify-between text-slate-600">
+                                    <span>SGST ({{ $halfTaxRate }}%):</span>
+                                    <span class="font-mono">{{ $cur }}{{ number_format($selectedInvoice->sgst_amount, 2) }}</span>
+                                </div>
+                            @else
+                                <div class="flex justify-between text-slate-600">
+                                    <span>{{ $taxLabel }} ({{ $fullTaxRate }}%):</span>
+                                    <span class="font-mono">{{ $cur }}{{ number_format($totalTaxAmt, 2) }}</span>
+                                </div>
+                            @endif
                             <div class="flex justify-between text-sm font-bold border-t border-slate-300 pt-1.5 text-slate-900">
                                 <span>Total Invoice Value:</span>
-                                <span class="font-mono">₹{{ number_format($selectedInvoice->total_amount, 2) }}</span>
+                                <span class="font-mono">{{ $cur }}{{ number_format($selectedInvoice->total_amount, 2) }}</span>
                             </div>
                             <div class="flex justify-between text-xs font-semibold text-emerald-700">
                                 <span>Amount Received:</span>
-                                <span class="font-mono">₹{{ number_format($selectedInvoice->paid_amount, 2) }}</span>
+                                <span class="font-mono">{{ $cur }}{{ number_format($selectedInvoice->paid_amount, 2) }}</span>
                             </div>
                             <div class="flex justify-between text-xs font-bold text-rose-700 border-t border-slate-200 pt-1">
                                 <span>Balance Payable:</span>
-                                <span class="font-mono">₹{{ number_format($selectedInvoice->balance_amount, 2) }}</span>
+                                <span class="font-mono">{{ $cur }}{{ number_format($selectedInvoice->balance_amount, 2) }}</span>
                             </div>
                         </div>
                     </div>
@@ -398,8 +417,8 @@
                     <!-- Payment Details & Terms -->
                     <div class="p-3 bg-slate-50 rounded border border-slate-200 text-[11px] text-slate-600 space-y-1">
                         <div class="font-bold text-slate-800">Bank Payment Details:</div>
-                        <div>Account Name: <span class="font-semibold text-slate-900">{{ \App\Models\Setting::get('agency_name', 'thrumble.security-agency') }}</span></div>
-                        <div>Bank: <span class="font-semibold text-slate-900">State Bank of India &bull; A/C: 309988776655 &bull; IFSC: SBIN0001234</span></div>
+                        <div>Account Name: <span class="font-semibold text-slate-900">{{ \App\Models\Setting::get('agency_name', config('branding.name')) }}</span></div>
+                        <div>Billing Contact: <span class="font-semibold text-slate-900">{{ \App\Models\Setting::get('agency_email', \App\Support\CountryProfile::brandEmail('billing')) }} &bull; {{ \App\Models\Setting::get('agency_phone', \App\Support\CountryProfile::phone()) }}</span></div>
                     </div>
 
                     <!-- Footer & Signature -->
@@ -407,10 +426,16 @@
                         <div class="text-left text-[11px] text-slate-500 max-w-sm">
                             <p class="font-semibold text-slate-700">Terms & Conditions:</p>
                             <p>1. Payment is due within {{ $selectedInvoice->client->payment_terms ?? '30 days' }} of invoice receipt.</p>
-                            <p>2. Subject to Guwahati jurisdiction.</p>
+                            <p>2. Subject to {{ \App\Support\CountryProfile::city() }} jurisdiction.</p>
+                            @if (filled(\App\Models\Setting::get('invoice_footer')))
+                                <p class="mt-1">{{ \App\Models\Setting::get('invoice_footer') }}</p>
+                            @endif
+                            @if (filled(config('branding.powered_by')))
+                                <p class="mt-1 text-[10px] text-slate-400">{{ config('branding.powered_by') }}</p>
+                            @endif
                         </div>
                         <div>
-                            <p class="text-[11px] text-slate-600 font-medium">For {{ \App\Models\Setting::get('agency_name', 'thrumble.security-agency') }}</p>
+                            <p class="text-[11px] text-slate-600 font-medium">For {{ \App\Models\Setting::get('agency_name', config('branding.name')) }}</p>
                             <div class="w-40 border-t border-slate-400 mx-auto mt-8"></div>
                             <span class="text-[11px] text-slate-500 mt-0.5 block">Authorized Signatory</span>
                         </div>

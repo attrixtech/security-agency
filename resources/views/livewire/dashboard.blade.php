@@ -1,4 +1,5 @@
 <div class="space-y-4">
+    @php $cur = \App\Models\Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol()); @endphp
 
     <!-- METRICS GRID: COMPACT CARDS -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -67,7 +68,7 @@
                 </span>
             </div>
             <div class="mt-1 flex items-baseline justify-between">
-                <span class="text-lg font-bold text-slate-900 leading-tight">₹{{ number_format($pendingPayrollAmount) }}</span>
+                <span class="text-lg font-bold text-slate-900 leading-tight">{{ $cur }}{{ number_format($pendingPayrollAmount) }}</span>
                 <span class="text-[11px] font-medium text-amber-700">{{ $pendingPayrollCount }} Guards</span>
             </div>
         </div>
@@ -81,7 +82,7 @@
                 </span>
             </div>
             <div class="mt-1 flex items-baseline justify-between">
-                <span class="text-lg font-bold text-rose-700 leading-tight">₹{{ number_format($outstandingInvoicesAmount) }}</span>
+                <span class="text-lg font-bold text-rose-700 leading-tight">{{ $cur }}{{ number_format($outstandingInvoicesAmount) }}</span>
                 <span class="text-[11px] font-medium text-slate-600">{{ $outstandingInvoicesCount }} Invoices</span>
             </div>
         </div>

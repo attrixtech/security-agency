@@ -56,6 +56,8 @@ class ClientBillingManager extends Component
         $this->due_date = now()->addDays(30)->toDateString();
         $this->billing_period = now()->format('F Y');
         $this->payment_date = now()->toDateString();
+        $this->gst_rate = \App\Support\CountryProfile::taxRate();
+        $this->rate_per_guard = \App\Support\CountryProfile::scaledAmount(25000);
     }
 
     public function updatedSearch()
@@ -73,11 +75,11 @@ class ClientBillingManager extends Component
         $this->issue_date = now()->toDateString();
         $this->due_date = now()->addDays(30)->toDateString();
         $this->guard_count = 2;
-        $this->rate_per_guard = 25000;
+        $this->rate_per_guard = \App\Support\CountryProfile::scaledAmount(25000);
         $this->additional_charges = 0;
         $this->additional_charges_desc = '';
         $this->discount_amount = 0;
-        $this->gst_rate = 18.00;
+        $this->gst_rate = \App\Support\CountryProfile::taxRate();
         $this->notes = 'Payment due within 30 days of invoice date.';
 
         $this->showInvoiceModal = true;
@@ -108,13 +110,13 @@ class ClientBillingManager extends Component
         $subtotal = ($this->guard_count * $this->rate_per_guard) + (float)$this->additional_charges - (float)$this->discount_amount;
         $subtotal = max(0, $subtotal);
 
-        // 18% GST (CGST 9% + SGST 9%)
+        // Configured tax rate split evenly when applicable
         $gstAmount = ($subtotal * $this->gst_rate) / 100;
         $cgst = $gstAmount / 2;
         $sgst = $gstAmount / 2;
         $total = $subtotal + $gstAmount;
 
-        $prefix = Setting::get('invoice_prefix', 'TSA-INV');
+        $prefix = Setting::get('invoice_prefix', 'INV');
         $latest = Invoice::orderBy('id', 'desc')->first();
         $nextNum = $latest ? ($latest->id + 1) : 101;
         $invNumber = sprintf('%s-%s-%03d', $prefix, date('Y'), $nextNum);
@@ -143,7 +145,8 @@ class ClientBillingManager extends Component
             'notes' => $this->notes,
         ]);
 
-        AuditLog::log('invoice_created', 'invoices', $invoice->id, "Generated invoice {$invNumber} for client {$invoice->client->client_name} (₹{$total})");
+        $cur = Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol());
+        AuditLog::log('invoice_created', 'invoices', $invoice->id, "Generated invoice {$invNumber} for client {$invoice->client->client_name} ({$cur}{$total})");
         session()->flash('success', "Invoice {$invNumber} generated successfully.");
 
         $this->showInvoiceModal = false;
@@ -194,7 +197,8 @@ class ClientBillingManager extends Component
             'status' => $newStatus,
         ]);
 
-        AuditLog::log('payment_received', 'invoices', $invoice->id, "Received payment ₹{$this->payment_amount} against invoice {$invoice->invoice_number} (Receipt: {$receiptNo})");
+        $cur = Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol());
+        AuditLog::log('payment_received', 'invoices', $invoice->id, "Received payment {$cur}{$this->payment_amount} against invoice {$invoice->invoice_number} (Receipt: {$receiptNo})");
         session()->flash('success', "Payment receipt recorded. Invoice updated to " . strtoupper($newStatus));
 
         $this->showPaymentModal = false;
@@ -245,6 +249,6 @@ class ClientBillingManager extends Component
             'totalReceived' => $totalCollected,
             'totalOutstanding' => $totalOutstanding,
             'overdueCount' => $overdueCount,
-        ])->layout('layouts.app', ['title' => 'Client Billing & Invoices', 'subtitle' => 'GST Compliant Monthly Invoices & Receipts']);
+        ])->layout('layouts.app', ['title' => 'Client Billing & Invoices', 'subtitle' => \App\Support\CountryProfile::taxLabel() . ' Compliant Monthly Invoices & Receipts']);
     }
 }

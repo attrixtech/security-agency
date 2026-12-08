@@ -1,4 +1,5 @@
 <div class="space-y-3.5">
+    @php $cur = \App\Models\Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol()); @endphp
 
     <!-- TOP CONTROLS & FILTER BAR -->
     <div class="bg-white p-3 rounded border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
@@ -324,20 +325,20 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block font-medium text-slate-700 mb-0.5">Basic Salary (₹) *</label>
+                                <label class="block font-medium text-slate-700 mb-0.5">Basic Salary ({{ $cur }}) *</label>
                                 <input type="number" step="0.01" wire:model="basic_salary" class="w-full px-2 py-1 bg-white border border-slate-300 rounded">
                             </div>
                             <div>
-                                <label class="block font-medium text-slate-700 mb-0.5">Allowances (₹)</label>
+                                <label class="block font-medium text-slate-700 mb-0.5">Allowances ({{ $cur }})</label>
                                 <input type="number" step="0.01" wire:model="allowances" class="w-full px-2 py-1 bg-white border border-slate-300 rounded">
                             </div>
                             <div>
-                                <label class="block font-medium text-slate-700 mb-0.5">Overtime Rate (₹/hr)</label>
+                                <label class="block font-medium text-slate-700 mb-0.5">Overtime Rate ({{ $cur }}/hr)</label>
                                 <input type="number" step="0.01" wire:model="overtime_rate" class="w-full px-2 py-1 bg-white border border-slate-300 rounded">
                             </div>
                             <div>
                                 <label class="block font-medium text-slate-700 mb-0.5">Bank Name</label>
-                                <input type="text" wire:model="bank_name" placeholder="SBI / HDFC / PNB" class="w-full px-2 py-1 bg-white border border-slate-300 rounded">
+                                <input type="text" wire:model="bank_name" placeholder="Bank name" class="w-full px-2 py-1 bg-white border border-slate-300 rounded">
                             </div>
                             <div>
                                 <label class="block font-medium text-slate-700 mb-0.5">Account Holder Name</label>
@@ -349,7 +350,7 @@
                             </div>
                             <div>
                                 <label class="block font-medium text-slate-700 mb-0.5">IFSC Code</label>
-                                <input type="text" wire:model="ifsc_code" placeholder="e.g. SBIN0001234" class="w-full px-2 py-1 bg-white border border-slate-300 rounded font-mono uppercase">
+                                <input type="text" wire:model="ifsc_code" placeholder="Routing / Bank Code" class="w-full px-2 py-1 bg-white border border-slate-300 rounded font-mono uppercase">
                             </div>
                         </div>
                     </div>
@@ -422,9 +423,9 @@
 
                         <div class="p-3 border border-slate-200 rounded space-y-1.5">
                             <span class="font-bold text-slate-800 block text-[11px] border-b pb-1">Salary & Bank</span>
-                            <div><span class="text-slate-500">Monthly Basic:</span> <span class="font-bold text-slate-900">₹{{ number_format($selectedGuard->basic_salary) }}</span></div>
-                            <div><span class="text-slate-500">Allowances:</span> <span class="font-medium text-slate-800">₹{{ number_format($selectedGuard->allowances) }}</span></div>
-                            <div><span class="text-slate-500">OT Rate:</span> <span class="font-medium text-slate-800">₹{{ number_format($selectedGuard->overtime_rate) }}/hr</span></div>
+                            <div><span class="text-slate-500">Monthly Basic:</span> <span class="font-bold text-slate-900">{{ $cur }}{{ number_format($selectedGuard->basic_salary) }}</span></div>
+                            <div><span class="text-slate-500">Allowances:</span> <span class="font-medium text-slate-800">{{ $cur }}{{ number_format($selectedGuard->allowances) }}</span></div>
+                            <div><span class="text-slate-500">OT Rate:</span> <span class="font-medium text-slate-800">{{ $cur }}{{ number_format($selectedGuard->overtime_rate) }}/hr</span></div>
                             @if(auth()->user()->isAdmin() || auth()->user()->isAccountant())
                                 <div class="pt-1 border-t text-[11px]">
                                     <div><span class="text-slate-500">Bank:</span> <span class="font-medium">{{ $selectedGuard->bank_name ?? '—' }}</span></div>

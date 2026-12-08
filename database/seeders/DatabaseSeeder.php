@@ -23,8 +23,10 @@ use App\Models\EquipmentAssignment;
 use App\Models\Incident;
 use App\Models\Expense;
 use App\Models\AuditLog;
+use App\Support\CountryProfile;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Carbon\Carbon;
 
 class DatabaseSeeder extends Seeder
@@ -32,48 +34,54 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $today = Carbon::today();
+        $seedCountry = CountryProfile::seedCode();
+        $brandName = (string) config('branding.name', 'Security Operations Suite');
+        $brandTagline = (string) config('branding.tagline', 'Security Guard & Patrol Management');
+        $taxRate = CountryProfile::taxRate($seedCountry);
+        $curSym = CountryProfile::currencySymbol($seedCountry);
+        $curCode = CountryProfile::currencyCode($seedCountry);
 
         // 1. Users
         $admin = User::create([
             'name' => 'Agency Administrator',
-            'email' => 'admin@thrumble.com',
-            'phone' => '+91 98640 12345',
+            'email' => CountryProfile::demoEmail('admin'),
+            'phone' => CountryProfile::phone($seedCountry),
             'role' => 'admin',
             'password' => Hash::make('password'),
             'is_active' => true,
         ]);
 
         $hr = User::create([
-            'name' => 'Priyanka Sharma',
-            'email' => 'hr@thrumble.com',
-            'phone' => '+91 98640 54321',
+            'name' => CountryProfile::samplePerson(0, $seedCountry),
+            'email' => CountryProfile::demoEmail('hr'),
+            'phone' => CountryProfile::samplePhone(0, $seedCountry),
             'role' => 'hr_manager',
             'password' => Hash::make('password'),
             'is_active' => true,
         ]);
 
         $supervisor = User::create([
-            'name' => 'Ramesh Bordoloi',
-            'email' => 'supervisor@thrumble.com',
-            'phone' => '+91 98640 98765',
+            'name' => CountryProfile::samplePerson(1, $seedCountry),
+            'email' => CountryProfile::demoEmail('supervisor'),
+            'phone' => CountryProfile::samplePhone(1, $seedCountry),
             'role' => 'site_supervisor',
             'password' => Hash::make('password'),
             'is_active' => true,
         ]);
 
         $accountant = User::create([
-            'name' => 'Vikram Singhania',
-            'email' => 'accounts@thrumble.com',
-            'phone' => '+91 98640 67890',
+            'name' => CountryProfile::samplePerson(2, $seedCountry),
+            'email' => CountryProfile::demoEmail('accounts'),
+            'phone' => CountryProfile::samplePhone(2, $seedCountry),
             'role' => 'accountant',
             'password' => Hash::make('password'),
             'is_active' => true,
         ]);
 
         $operations = User::create([
-            'name' => 'Anil Kalita',
-            'email' => 'operations@thrumble.com',
-            'phone' => '+91 98640 11223',
+            'name' => CountryProfile::samplePerson(3, $seedCountry),
+            'email' => CountryProfile::demoEmail('operations'),
+            'phone' => CountryProfile::samplePhone(3, $seedCountry),
             'role' => 'operations_manager',
             'password' => Hash::make('password'),
             'is_active' => true,
@@ -81,17 +89,17 @@ class DatabaseSeeder extends Seeder
 
         // 2. Business Settings
         $settingsData = [
-            'software_logo_name' => 'thrumble.security-agency',
-            'agency_name' => 'thrumble.security-agency',
-            'agency_tagline' => 'Vigilant, Disciplined & Reliable Security Solutions',
-            'agency_phone' => '+91 98640 12345',
-            'agency_email' => 'contact@thrumble.com',
-            'agency_address' => 'Plot 42, G.S. Road, Christian Basti, Guwahati, Assam - 781005',
-            'agency_gstin' => '18AABCG1234F1Z8',
-            'invoice_prefix' => 'TSA-INV',
-            'invoice_footer' => 'Thank you for choosing thrumble.security-agency. For billing inquiries, email accounts@thrumble.com.',
-            'currency_symbol' => '₹',
-            'currency_code' => 'INR',
+            'software_logo_name' => $brandName,
+            'agency_name' => $brandName,
+            'agency_tagline' => $brandTagline,
+            'agency_phone' => CountryProfile::phone($seedCountry),
+            'agency_email' => CountryProfile::brandEmail('info'),
+            'agency_address' => CountryProfile::fullAddress($seedCountry),
+            'agency_gstin' => CountryProfile::taxId($seedCountry),
+            'invoice_prefix' => 'INV',
+            'invoice_footer' => "Thank you for choosing {$brandName}. For billing inquiries, email " . CountryProfile::brandEmail('billing') . '.',
+            'currency_symbol' => $curSym,
+            'currency_code' => $curCode,
             'default_shift_hours' => '8',
             'overtime_multiplier' => '1.5',
             'pf_applicable' => '1',
@@ -140,58 +148,68 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 4. Clients
+        $loc0 = CountryProfile::sampleLocation(0, $seedCountry);
+        $loc1 = CountryProfile::sampleLocation(1, $seedCountry);
+        $loc2 = CountryProfile::sampleLocation(2, $seedCountry);
+        $loc3 = CountryProfile::sampleLocation(3, $seedCountry);
+
+        $comp0 = CountryProfile::sampleCompany(0, $seedCountry);
+        $comp1 = CountryProfile::sampleCompany(1, $seedCountry);
+        $comp2 = CountryProfile::sampleCompany(2, $seedCountry);
+        $comp3 = CountryProfile::sampleCompany(3, $seedCountry);
+
         $client1 = Client::create([
             'client_code' => 'CLI-001',
-            'client_name' => 'Brahmaputra Tech Park Ltd.',
-            'company_name' => 'Brahmaputra Infrastructure & Tech Parks Ltd.',
-            'contact_person' => 'Mr. Manash Barua (Facility Head)',
-            'phone' => '+91 94350 11223',
-            'email' => 'facilities@brahmaputratech.in',
-            'billing_address' => 'IT Park Phase II, Borjhar Industrial Area, Guwahati, Assam - 781015',
-            'gstin' => '18AAACB1122P1Z3',
-            'state' => 'Assam',
-            'pincode' => '781015',
+            'client_name' => $comp0,
+            'company_name' => $comp0 . ' Holdings',
+            'contact_person' => CountryProfile::samplePerson(4, $seedCountry) . ' (Facility Head)',
+            'phone' => CountryProfile::samplePhone(4, $seedCountry),
+            'email' => 'facilities@' . Str::slug($comp0) . '.example.com',
+            'billing_address' => $loc0['full'],
+            'gstin' => CountryProfile::sampleTaxId(0, $seedCountry),
+            'state' => $loc0['state'] ?? CountryProfile::state($seedCountry),
+            'pincode' => $loc0['postal_code'] ?? CountryProfile::postalCode($seedCountry),
             'contract_start_date' => Carbon::parse('2026-01-01'),
             'contract_end_date' => Carbon::parse('2026-12-31'),
-            'contract_amount' => 1250000.00,
+            'contract_amount' => CountryProfile::scaledAmount(1250000.00, $seedCountry),
             'payment_terms' => 'Net 30',
             'status' => 'active',
-            'notes' => 'Priority IT infrastructure client. 24x7 gate security and baggage scanning required.',
+            'notes' => 'Priority commercial infrastructure client. 24x7 gate security and baggage scanning required.',
         ]);
 
         $client2 = Client::create([
             'client_code' => 'CLI-002',
-            'client_name' => 'Brahmaputra Heights RWA',
-            'company_name' => 'Brahmaputra Heights Cooperative Housing Society',
-            'contact_person' => 'Col. H. N. Gogoi (Retd., President)',
-            'phone' => '+91 94351 44556',
-            'email' => 'management@brahmaputraheights.org',
-            'billing_address' => 'Zoo Road Tiniali, Guwahati, Assam - 781024',
-            'gstin' => '18AAACB3344M1Z5',
-            'state' => 'Assam',
-            'pincode' => '781024',
+            'client_name' => $comp1,
+            'company_name' => $comp1 . ' Residential Association',
+            'contact_person' => CountryProfile::samplePerson(5, $seedCountry) . ' (President)',
+            'phone' => CountryProfile::samplePhone(5, $seedCountry),
+            'email' => 'management@' . Str::slug($comp1) . '.example.com',
+            'billing_address' => $loc1['full'],
+            'gstin' => CountryProfile::sampleTaxId(1, $seedCountry),
+            'state' => $loc1['state'] ?? CountryProfile::state($seedCountry),
+            'pincode' => $loc1['postal_code'] ?? CountryProfile::postalCode($seedCountry),
             'contract_start_date' => Carbon::parse('2026-04-01'),
             'contract_end_date' => Carbon::parse('2027-03-31'),
-            'contract_amount' => 720000.00,
+            'contract_amount' => CountryProfile::scaledAmount(720000.00, $seedCountry),
             'payment_terms' => 'Net 15',
             'status' => 'active',
-            'notes' => 'Residential apartment with 220 flats. Visitor log and boom barrier management.',
+            'notes' => 'Residential complex with 220 units. Visitor log and boom barrier management.',
         ]);
 
         $client3 = Client::create([
             'client_code' => 'CLI-003',
-            'client_name' => 'Kamakhya Mega Warehousing',
-            'company_name' => 'Kamakhya Logistics & Supply Chain Pvt. Ltd.',
-            'contact_person' => 'Deepak Roy (Operations VP)',
-            'phone' => '+91 94352 77889',
-            'email' => 'security@kamakhyalogistics.com',
-            'billing_address' => 'NH 27 Highway Yard, Changsari, Kamrup, Assam - 781101',
-            'gstin' => '18AAACK5566L1Z9',
-            'state' => 'Assam',
-            'pincode' => '781101',
+            'client_name' => $comp2,
+            'company_name' => $comp2 . ' Logistics & Supply Chain',
+            'contact_person' => CountryProfile::samplePerson(6, $seedCountry) . ' (Operations VP)',
+            'phone' => CountryProfile::samplePhone(6, $seedCountry),
+            'email' => 'security@' . Str::slug($comp2) . '.example.com',
+            'billing_address' => $loc2['full'],
+            'gstin' => CountryProfile::sampleTaxId(2, $seedCountry),
+            'state' => $loc2['state'] ?? CountryProfile::state($seedCountry),
+            'pincode' => $loc2['postal_code'] ?? CountryProfile::postalCode($seedCountry),
             'contract_start_date' => Carbon::parse('2026-02-15'),
-            'contract_end_date' => Carbon::parse('2026-12-15'), // Expiring soon alert!
-            'contract_amount' => 980000.00,
+            'contract_end_date' => Carbon::parse('2026-12-15'),
+            'contract_amount' => CountryProfile::scaledAmount(980000.00, $seedCountry),
             'payment_terms' => 'Net 30',
             'status' => 'active',
             'notes' => 'High-value warehouse facility. Heavy vehicle gate passes and seal inspections.',
@@ -199,18 +217,18 @@ class DatabaseSeeder extends Seeder
 
         $client4 = Client::create([
             'client_code' => 'CLI-004',
-            'client_name' => 'Silver Square Commercial Mall',
-            'company_name' => 'Silver Square Retail Ventures Ltd.',
-            'contact_person' => 'Neha Agarwal (Mall Manager)',
-            'phone' => '+91 94353 99001',
-            'email' => 'admin@silversquaremall.com',
-            'billing_address' => 'Christian Basti, G.S. Road, Guwahati, Assam - 781005',
-            'gstin' => '18AAACS7788K1Z2',
-            'state' => 'Assam',
-            'pincode' => '781005',
+            'client_name' => $comp3,
+            'company_name' => $comp3 . ' Retail Ventures',
+            'contact_person' => CountryProfile::samplePerson(7, $seedCountry) . ' (Mall Manager)',
+            'phone' => CountryProfile::samplePhone(7, $seedCountry),
+            'email' => 'admin@' . Str::slug($comp3) . '.example.com',
+            'billing_address' => $loc3['full'],
+            'gstin' => CountryProfile::sampleTaxId(3, $seedCountry),
+            'state' => $loc3['state'] ?? CountryProfile::state($seedCountry),
+            'pincode' => $loc3['postal_code'] ?? CountryProfile::postalCode($seedCountry),
             'contract_start_date' => Carbon::parse('2026-03-01'),
             'contract_end_date' => Carbon::parse('2027-02-28'),
-            'contract_amount' => 1440000.00,
+            'contract_amount' => CountryProfile::scaledAmount(1440000.00, $seedCountry),
             'payment_terms' => 'Net 15',
             'status' => 'active',
             'notes' => 'Retail mall with cinema and food court. Metal detectors and emergency response drills.',
@@ -222,9 +240,9 @@ class DatabaseSeeder extends Seeder
             'site_code' => 'STE-001',
             'site_name' => 'Tech Park Tower A & Gate 1',
             'site_type' => 'Office',
-            'address' => 'IT Park Phase II, Borjhar Industrial Area, Guwahati',
-            'contact_person' => 'Suraj Dutta (Facility Manager)',
-            'contact_phone' => '+91 94350 55441',
+            'address' => $loc0['full'],
+            'contact_person' => CountryProfile::samplePerson(8, $seedCountry) . ' (Facility Manager)',
+            'contact_phone' => CountryProfile::samplePhone(8, $seedCountry),
             'required_guards' => 3,
             'supervisor_id' => $supervisor->id,
             'duty_instructions' => 'Mandatory RFID badge check at turnstiles. Strict vendor verification and vehicle pass scanning.',
@@ -235,11 +253,11 @@ class DatabaseSeeder extends Seeder
         $site2 = Site::create([
             'client_id' => $client2->id,
             'site_code' => 'STE-002',
-            'site_name' => 'Brahmaputra Heights Main Gate & Clubhouse',
+            'site_name' => 'Residency Main Gate & Clubhouse',
             'site_type' => 'Residential apartment',
-            'address' => 'Zoo Road Tiniali, Guwahati',
-            'contact_person' => 'N. C. Das (Society Caretaker)',
-            'contact_phone' => '+91 94351 22334',
+            'address' => $loc1['full'],
+            'contact_person' => CountryProfile::samplePerson(9, $seedCountry) . ' (Property Manager)',
+            'contact_phone' => CountryProfile::samplePhone(9, $seedCountry),
             'required_guards' => 2,
             'supervisor_id' => $supervisor->id,
             'duty_instructions' => 'Maintain visitor register. Check delivery personnel OTP before granting entry.',
@@ -250,14 +268,14 @@ class DatabaseSeeder extends Seeder
         $site3 = Site::create([
             'client_id' => $client3->id,
             'site_code' => 'STE-003',
-            'site_name' => 'Changsari Depot Yard 3',
+            'site_name' => 'Logistics Depot Yard 3',
             'site_type' => 'Warehouse',
-            'address' => 'NH 27 Highway Yard, Changsari, Kamrup',
-            'contact_person' => 'Bikash Mahanta (Depot Incharge)',
-            'contact_phone' => '+91 94352 66778',
+            'address' => $loc2['full'],
+            'contact_person' => CountryProfile::samplePerson(10, $seedCountry) . ' (Depot Incharge)',
+            'contact_phone' => CountryProfile::samplePhone(10, $seedCountry),
             'required_guards' => 3,
             'supervisor_id' => $supervisor->id,
-            'duty_instructions' => 'Check container container seal numbers against manifest. Night perimeter patrol every 45 mins.',
+            'duty_instructions' => 'Check container seal numbers against manifest. Night perimeter patrol every 45 mins.',
             'shift_requirements' => '1 General, 1 Evening, 2 Night shift',
             'status' => 'active',
         ]);
@@ -265,11 +283,11 @@ class DatabaseSeeder extends Seeder
         $site4 = Site::create([
             'client_id' => $client4->id,
             'site_code' => 'STE-004',
-            'site_name' => 'Silver Square North Atrium & Parking Gate',
+            'site_name' => 'Commercial North Atrium & Parking Gate',
             'site_type' => 'Shopping mall',
-            'address' => 'Christian Basti, G.S. Road, Guwahati',
-            'contact_person' => 'Sunil Choudhury (Operations Head)',
-            'contact_phone' => '+91 94353 11889',
+            'address' => $loc3['full'],
+            'contact_person' => CountryProfile::samplePerson(11, $seedCountry) . ' (Operations Head)',
+            'contact_phone' => CountryProfile::samplePhone(11, $seedCountry),
             'required_guards' => 4,
             'supervisor_id' => $supervisor->id,
             'duty_instructions' => 'Door-frame metal detector monitoring. Crowd management near escalator and cinema exit.',
@@ -278,453 +296,72 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 6. Guards
-        $guardsData = [
-            [
-                'guard_code' => 'SEC-G-001',
-                'full_name' => 'Bhaben Chandra Nath',
-                'father_name' => 'Dharani Nath',
-                'dob' => '1989-05-14',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23401',
-                'alternate_phone' => '+91 94350 99881',
-                'email' => 'bhaben.nath@example.com',
-                'permanent_address' => 'Vill- Palashbari, P.O.- Palashbari, Dist- Kamrup Rural, Assam 781128',
-                'current_address' => 'House No 14, Borjhar Tiniali, Guwahati 781015',
-                'emergency_contact_name' => 'Runumi Nath (Wife)',
-                'emergency_contact_phone' => '+91 98541 99002',
-                'aadhaar_reference' => '784512984512',
-                'pan_number' => 'ABCDE1234F',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/KMP/2025/0891',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2024-03-01',
-                'employment_type' => 'full_time',
-                'designation' => 'Head Guard',
-                'qualification' => 'Higher Secondary (12th Passed)',
-                'training_details' => 'Ex-Home Guard, PSARA Certified 160 hrs Security Training completed at ATDC Guwahati',
-                'experience_years' => '6 Years',
-                'blood_group' => 'B+',
-                'bank_name' => 'State Bank of India',
-                'account_holder_name' => 'Bhaben Chandra Nath',
-                'account_number' => '30987654321',
-                'ifsc_code' => 'SBIN0001234',
-                'salary_type' => 'monthly',
-                'basic_salary' => 19500.00,
-                'allowances' => 2500.00,
-                'overtime_rate' => 120.00,
-                'status' => 'active',
-                'notes' => 'Very reliable, disciplined. Holds valid basic fire fighting certification.',
-            ],
-            [
-                'guard_code' => 'SEC-G-002',
-                'full_name' => 'Dhrubajyoti Deka',
-                'father_name' => 'Kandarpa Deka',
-                'dob' => '1994-08-22',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23402',
-                'alternate_phone' => null,
-                'email' => 'dhruba.deka@example.com',
-                'permanent_address' => 'Vill- Nalbari Town, Ward 4, Nalbari, Assam 781335',
-                'current_address' => 'Brahmaputra Heights Guard Quarters, Zoo Road, Guwahati',
-                'emergency_contact_name' => 'Kandarpa Deka (Father)',
-                'emergency_contact_phone' => '+91 98541 99003',
-                'aadhaar_reference' => '901234567890',
-                'pan_number' => 'BCDEF2345G',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/NLB/2025/1102',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2024-06-15',
-                'employment_type' => 'full_time',
-                'designation' => 'Security Guard',
-                'qualification' => 'HSLC (10th Passed)',
-                'training_details' => 'PSARA Standard Guard Induction & CCTV Basic Monitoring Course',
-                'experience_years' => '3 Years',
-                'blood_group' => 'O+',
-                'bank_name' => 'Punjab National Bank',
-                'account_holder_name' => 'Dhrubajyoti Deka',
-                'account_number' => '1234000100098765',
-                'ifsc_code' => 'PUNB0123400',
-                'salary_type' => 'monthly',
-                'basic_salary' => 16500.00,
-                'allowances' => 1500.00,
-                'overtime_rate' => 100.00,
-                'status' => 'active',
-                'notes' => 'Good physical fitness and polite demeanor with residents.',
-            ],
-            [
-                'guard_code' => 'SEC-G-003',
-                'full_name' => 'Manoj Kumar Rabha',
-                'father_name' => 'Binod Rabha',
-                'dob' => '1991-11-03',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23403',
-                'alternate_phone' => '+91 97060 11224',
-                'email' => 'manoj.rabha@example.com',
-                'permanent_address' => 'Vill- Boko, Goalpara Road, Kamrup, Assam 781123',
-                'current_address' => 'Jalukbari Tiniali, Guwahati 781014',
-                'emergency_contact_name' => 'Binod Rabha (Father)',
-                'emergency_contact_phone' => '+91 97060 11225',
-                'aadhaar_reference' => '456789012345',
-                'pan_number' => 'CDEFG3456H',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/KMP/2025/1440',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2024-08-01',
-                'employment_type' => 'full_time',
-                'designation' => 'Armed Gunman',
-                'qualification' => '12th Passed + NCC B Certificate',
-                'training_details' => 'Retd. Assam Rifles (7 Years service), Valid 12 Bore DBBL Gun License verified',
-                'experience_years' => '8 Years',
-                'blood_group' => 'A+',
-                'bank_name' => 'State Bank of India',
-                'account_holder_name' => 'Manoj Kumar Rabha',
-                'account_number' => '31223344556',
-                'ifsc_code' => 'SBIN0004567',
-                'salary_type' => 'monthly',
-                'basic_salary' => 24000.00,
-                'allowances' => 3000.00,
-                'overtime_rate' => 150.00,
-                'status' => 'active',
-                'notes' => 'Armed guard deployed at logistics warehouse hub. Weapon inspected quarterly.',
-            ],
-            [
-                'guard_code' => 'SEC-G-004',
-                'full_name' => 'Rina Begum',
-                'father_name' => 'Abdul Rashid',
-                'dob' => '1996-03-18',
-                'gender' => 'Female',
-                'phone' => '+91 98541 23404',
-                'alternate_phone' => null,
-                'email' => 'rina.begum@example.com',
-                'permanent_address' => 'Ward 2, Mangaldai Town, Darrang, Assam 784125',
-                'current_address' => 'Christian Basti Rental Apartment, Guwahati 781005',
-                'emergency_contact_name' => 'Abdul Rashid (Father)',
-                'emergency_contact_phone' => '+91 98541 99005',
-                'aadhaar_reference' => '567890123456',
-                'pan_number' => 'DEFGH4567I',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/DRG/2025/0312',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2025-01-10',
-                'employment_type' => 'full_time',
-                'designation' => 'Lady Guard',
-                'qualification' => 'Graduate (BA)',
-                'training_details' => 'Female Frisking, Customer Hospitality & Emergency First Aid certified',
-                'experience_years' => '2.5 Years',
-                'blood_group' => 'AB+',
-                'bank_name' => 'HDFC Bank',
-                'account_holder_name' => 'Rina Begum',
-                'account_number' => '50100234567890',
-                'ifsc_code' => 'HDFC0001234',
-                'salary_type' => 'monthly',
-                'basic_salary' => 17500.00,
-                'allowances' => 1500.00,
-                'overtime_rate' => 110.00,
-                'status' => 'active',
-                'notes' => 'Stationed at Silver Square Mall female baggage and entry check point.',
-            ],
-            [
-                'guard_code' => 'SEC-G-005',
-                'full_name' => 'Pranjal Saikia',
-                'father_name' => 'Horen Saikia',
-                'dob' => '1992-07-29',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23405',
-                'alternate_phone' => '+91 94350 33445',
-                'email' => 'pranjal.saikia@example.com',
-                'permanent_address' => 'Vill- Morigaon Town, Dist- Morigaon, Assam 782105',
-                'current_address' => 'Six Mile Panjabari Road, Guwahati 781022',
-                'emergency_contact_name' => 'Jonali Saikia (Wife)',
-                'emergency_contact_phone' => '+91 94350 33446',
-                'aadhaar_reference' => '678901234567',
-                'pan_number' => 'EFGHI5678J',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/MOR/2025/0987',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2024-05-01',
-                'employment_type' => 'full_time',
-                'designation' => 'Security Guard',
-                'qualification' => '10th Passed',
-                'training_details' => 'Industrial Security & Fire Fighting Drill passed',
-                'experience_years' => '4 Years',
-                'blood_group' => 'O-',
-                'bank_name' => 'State Bank of India',
-                'account_holder_name' => 'Pranjal Saikia',
-                'account_number' => '32889900112',
-                'ifsc_code' => 'SBIN0007890',
-                'salary_type' => 'monthly',
-                'basic_salary' => 16500.00,
-                'allowances' => 1500.00,
-                'overtime_rate' => 100.00,
-                'status' => 'active',
-                'notes' => 'Punctual, steady night shift operator at Tech Park.',
-            ],
-            [
-                'guard_code' => 'SEC-G-006',
-                'full_name' => 'Bikash Chamuah',
-                'father_name' => 'Biren Chamuah',
-                'dob' => '1995-12-11',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23406',
-                'alternate_phone' => null,
-                'email' => 'bikash.chamuah@example.com',
-                'permanent_address' => 'Teok, Jorhat, Assam 785112',
-                'current_address' => 'Dispur Super Market Colony, Guwahati 781006',
-                'emergency_contact_name' => 'Biren Chamuah (Father)',
-                'emergency_contact_phone' => '+91 98541 99007',
-                'aadhaar_reference' => '789012345678',
-                'pan_number' => 'FGHIJ6789K',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/JRT/2025/0421',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2024-09-01',
-                'employment_type' => 'full_time',
-                'designation' => 'Security Guard',
-                'qualification' => '12th Passed',
-                'training_details' => 'PSARA security course & Boom Barrier vehicle access management',
-                'experience_years' => '3 Years',
-                'blood_group' => 'B+',
-                'bank_name' => 'Axis Bank',
-                'account_holder_name' => 'Bikash Chamuah',
-                'account_number' => '918010045678901',
-                'ifsc_code' => 'UTIB0000456',
-                'salary_type' => 'monthly',
-                'basic_salary' => 16500.00,
-                'allowances' => 1500.00,
-                'overtime_rate' => 100.00,
-                'status' => 'active',
-                'notes' => 'Stationed at Brahmaputra Heights gate.',
-            ],
-            [
-                'guard_code' => 'SEC-G-007',
-                'full_name' => 'Tapan Hazarika',
-                'father_name' => 'Mohendra Hazarika',
-                'dob' => '1990-04-05',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23407',
-                'alternate_phone' => null,
-                'email' => 'tapan.hazarika@example.com',
-                'permanent_address' => 'Sipajhar, Darrang, Assam 784145',
-                'current_address' => 'Changsari Truck Terminal Line, Kamrup 781101',
-                'emergency_contact_name' => 'Mamoni Hazarika (Sister)',
-                'emergency_contact_phone' => '+91 98541 99008',
-                'aadhaar_reference' => '890123456789',
-                'pan_number' => 'GHIJK7890L',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/DRG/2025/0819',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2024-10-15',
-                'employment_type' => 'full_time',
-                'designation' => 'Security Guard',
-                'qualification' => '10th Passed',
-                'training_details' => 'Night patrol, perimeter inspection and torch signaling',
-                'experience_years' => '4 Years',
-                'blood_group' => 'A+',
-                'bank_name' => 'Canara Bank',
-                'account_holder_name' => 'Tapan Hazarika',
-                'account_number' => '2049101012345',
-                'ifsc_code' => 'CNRB0002049',
-                'salary_type' => 'monthly',
-                'basic_salary' => 16500.00,
-                'allowances' => 1500.00,
-                'overtime_rate' => 100.00,
-                'status' => 'active',
-                'notes' => 'Strong vigilance during night shifts at logistics depot.',
-            ],
-            [
-                'guard_code' => 'SEC-G-008',
-                'full_name' => 'Dipankar Das',
-                'father_name' => 'Sunil Das',
-                'dob' => '1997-09-17',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23408',
-                'alternate_phone' => null,
-                'email' => 'dipankar.das@example.com',
-                'permanent_address' => 'Sualkuchi, Kamrup Rural, Assam 781103',
-                'current_address' => 'Lalganesh Main Road, Guwahati 781034',
-                'emergency_contact_name' => 'Sunil Das (Father)',
-                'emergency_contact_phone' => '+91 98541 99009',
-                'aadhaar_reference' => '901234567891',
-                'pan_number' => 'HIJKL8901M',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/KMP/2025/1990',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2025-02-01',
-                'employment_type' => 'full_time',
-                'designation' => 'Security Guard',
-                'qualification' => '12th Passed',
-                'training_details' => 'Mall security protocol & parking ticketing systems',
-                'experience_years' => '1.5 Years',
-                'blood_group' => 'O+',
-                'bank_name' => 'State Bank of India',
-                'account_holder_name' => 'Dipankar Das',
-                'account_number' => '39887766554',
-                'ifsc_code' => 'SBIN0003010',
-                'salary_type' => 'monthly',
-                'basic_salary' => 16500.00,
-                'allowances' => 1500.00,
-                'overtime_rate' => 100.00,
-                'status' => 'active',
-                'notes' => 'Active at Silver Square Mall parking entry.',
-            ],
-            [
-                'guard_code' => 'SEC-G-009',
-                'full_name' => 'Sanjay Boro',
-                'father_name' => 'Lalit Boro',
-                'dob' => '1993-02-14',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23409',
-                'alternate_phone' => null,
-                'email' => 'sanjay.boro@example.com',
-                'permanent_address' => 'Tamulpur, Baksa, BTR, Assam 781367',
-                'current_address' => 'Beltola Tiniali, Guwahati 781028',
-                'emergency_contact_name' => 'Lalit Boro (Father)',
-                'emergency_contact_phone' => '+91 98541 99010',
-                'aadhaar_reference' => '012345678912',
-                'pan_number' => 'IJKLM9012N',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/BKS/2025/0122',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2024-11-01',
-                'employment_type' => 'full_time',
-                'designation' => 'Security Guard',
-                'qualification' => '10th Passed',
-                'training_details' => 'Physical drill and emergency evacuation training',
-                'experience_years' => '3.5 Years',
-                'blood_group' => 'B+',
-                'bank_name' => 'Assam Gramin Vikash Bank',
-                'account_holder_name' => 'Sanjay Boro',
-                'account_number' => '70012345678',
-                'ifsc_code' => 'PUNB0RRBAGB',
-                'salary_type' => 'monthly',
-                'basic_salary' => 16500.00,
-                'allowances' => 1500.00,
-                'overtime_rate' => 100.00,
-                'status' => 'active',
-                'notes' => 'Available for rotation and replacement duties.',
-            ],
-            [
-                'guard_code' => 'SEC-G-010',
-                'full_name' => 'Deepak Chetri',
-                'father_name' => 'Prem Chetri',
-                'dob' => '1991-06-25',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23410',
-                'alternate_phone' => null,
-                'email' => 'deepak.chetri@example.com',
-                'permanent_address' => 'Digboi, Tinsukia, Assam 786171',
-                'current_address' => 'Hatigaon Bhetapara, Guwahati 781038',
-                'emergency_contact_name' => 'Prem Chetri (Father)',
-                'emergency_contact_phone' => '+91 98541 99011',
-                'aadhaar_reference' => '123456789123',
-                'pan_number' => 'JKLMN0123O',
-                'police_verification_status' => 'pending',
-                'police_verification_ref' => 'PV/TSK/REQ-778',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2025-05-10',
-                'employment_type' => 'contract',
-                'designation' => 'Security Guard',
-                'qualification' => '10th Passed',
-                'training_details' => 'Industrial security basics',
-                'experience_years' => '2 Years',
-                'blood_group' => 'AB-',
-                'bank_name' => 'State Bank of India',
-                'account_holder_name' => 'Deepak Chetri',
-                'account_number' => '33221100445',
-                'ifsc_code' => 'SBIN0001889',
-                'salary_type' => 'monthly',
-                'basic_salary' => 16000.00,
-                'allowances' => 1000.00,
-                'overtime_rate' => 100.00,
-                'status' => 'active',
-                'notes' => 'Currently available in reserve pool.',
-            ],
-            [
-                'guard_code' => 'SEC-G-011',
-                'full_name' => 'Mukesh Kalita',
-                'father_name' => 'Gajen Kalita',
-                'dob' => '1987-10-10',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23411',
-                'alternate_phone' => null,
-                'email' => 'mukesh.kalita@example.com',
-                'permanent_address' => 'Hajo Town, Kamrup, Assam 781102',
-                'current_address' => 'Hajo Town, Kamrup 781102',
-                'emergency_contact_name' => 'Gajen Kalita (Father)',
-                'emergency_contact_phone' => '+91 98541 99012',
-                'aadhaar_reference' => '234567891234',
-                'pan_number' => 'KLMNO1234P',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/KMP/2024/0912',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2023-01-15',
-                'employment_type' => 'full_time',
-                'designation' => 'Field Officer',
-                'qualification' => 'Graduate (B.Sc)',
-                'training_details' => 'Supervisor & Security Audit Certified by APSSA',
-                'experience_years' => '9 Years',
-                'blood_group' => 'O+',
-                'bank_name' => 'HDFC Bank',
-                'account_holder_name' => 'Mukesh Kalita',
-                'account_number' => '50100987654321',
-                'ifsc_code' => 'HDFC0000456',
-                'salary_type' => 'monthly',
-                'basic_salary' => 28000.00,
-                'allowances' => 4500.00,
-                'overtime_rate' => 160.00,
-                'status' => 'active',
-                'notes' => 'Field Officer conducting random spot-checks and night supervision.',
-            ],
-            [
-                'guard_code' => 'SEC-G-012',
-                'full_name' => 'Hemanta Barman',
-                'father_name' => 'Deben Barman',
-                'dob' => '1995-01-08',
-                'gender' => 'Male',
-                'phone' => '+91 98541 23412',
-                'alternate_phone' => null,
-                'email' => 'hemanta.barman@example.com',
-                'permanent_address' => 'Tihu Town, Barpeta, Assam 781371',
-                'current_address' => 'Ulubari, Guwahati 781007',
-                'emergency_contact_name' => 'Deben Barman (Father)',
-                'emergency_contact_phone' => '+91 98541 99013',
-                'aadhaar_reference' => '345678912345',
-                'pan_number' => 'LMNOP2345Q',
-                'police_verification_status' => 'verified',
-                'police_verification_ref' => 'PV/BRP/2024/0554',
-                'background_verification_status' => 'verified',
-                'joining_date' => '2024-04-10',
-                'employment_type' => 'full_time',
-                'designation' => 'Security Guard',
-                'qualification' => '10th Passed',
-                'training_details' => 'PSARA certified guard',
-                'experience_years' => '2 Years',
-                'blood_group' => 'A+',
-                'bank_name' => 'State Bank of India',
-                'account_holder_name' => 'Hemanta Barman',
-                'account_number' => '31445566778',
-                'ifsc_code' => 'SBIN0001010',
-                'salary_type' => 'monthly',
-                'basic_salary' => 16500.00,
-                'allowances' => 1500.00,
-                'overtime_rate' => 100.00,
-                'status' => 'resigned',
-                'notes' => 'Resigned on personal grounds in October 2026.',
-            ],
+        $guardSpecs = [
+            ['code' => 'SEC-G-001', 'gender' => 'Male', 'dob' => '1989-05-14', 'desig' => 'Head Guard', 'qual' => 'High School Diploma', 'train' => 'Certified 160 hrs Security & Fire Fighting Training', 'exp' => '6 Years', 'blood' => 'B+', 'bank' => 'National Commercial Bank', 'basic' => 19500.00, 'allow' => 2500.00, 'ot' => 120.00, 'status' => 'active', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2024-03-01', 'notes' => 'Very reliable, disciplined. Holds valid basic fire fighting certification.'],
+            ['code' => 'SEC-G-002', 'gender' => 'Male', 'dob' => '1994-08-22', 'desig' => 'Security Guard', 'qual' => 'Secondary School', 'train' => 'Standard Guard Induction & CCTV Basic Monitoring Course', 'exp' => '3 Years', 'blood' => 'O+', 'bank' => 'First City Bank', 'basic' => 16500.00, 'allow' => 1500.00, 'ot' => 100.00, 'status' => 'active', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2024-06-15', 'notes' => 'Good physical fitness and polite demeanor with residents.'],
+            ['code' => 'SEC-G-003', 'gender' => 'Male', 'dob' => '1991-11-03', 'desig' => 'Armed Guard', 'qual' => 'High School + Tactical Cert', 'train' => 'Ex-Service Personnel (7 Years service), Valid Licensed Firearm Handler', 'exp' => '8 Years', 'blood' => 'A+', 'bank' => 'National Commercial Bank', 'basic' => 24000.00, 'allow' => 3000.00, 'ot' => 150.00, 'status' => 'active', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2024-08-01', 'notes' => 'Armed guard deployed at logistics warehouse hub. Equipment inspected quarterly.'],
+            ['code' => 'SEC-G-004', 'gender' => 'Female', 'dob' => '1996-03-18', 'desig' => 'Lady Guard', 'qual' => 'Bachelor of Arts', 'train' => 'Female Screening, Customer Hospitality & Emergency First Aid certified', 'exp' => '2.5 Years', 'blood' => 'AB+', 'bank' => 'Metro Trust Bank', 'basic' => 17500.00, 'allow' => 1500.00, 'ot' => 110.00, 'status' => 'active', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2025-01-10', 'notes' => 'Stationed at commercial mall entry check point.'],
+            ['code' => 'SEC-G-005', 'gender' => 'Male', 'dob' => '1992-07-29', 'desig' => 'Security Guard', 'qual' => 'Secondary School', 'train' => 'Industrial Security & Fire Fighting Drill passed', 'exp' => '4 Years', 'blood' => 'O-', 'bank' => 'National Commercial Bank', 'basic' => 16500.00, 'allow' => 1500.00, 'ot' => 100.00, 'status' => 'active', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2024-05-01', 'notes' => 'Punctual, steady night shift operator at Tech Park.'],
+            ['code' => 'SEC-G-006', 'gender' => 'Male', 'dob' => '1995-12-11', 'desig' => 'Security Guard', 'qual' => 'High School Diploma', 'train' => 'Security operations course & Boom Barrier vehicle access management', 'exp' => '3 Years', 'blood' => 'B+', 'bank' => 'United Commerce Bank', 'basic' => 16500.00, 'allow' => 1500.00, 'ot' => 100.00, 'status' => 'active', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2024-09-01', 'notes' => 'Stationed at residential complex main gate.'],
+            ['code' => 'SEC-G-007', 'gender' => 'Male', 'dob' => '1990-04-05', 'desig' => 'Security Guard', 'qual' => 'Secondary School', 'train' => 'Night patrol, perimeter inspection and emergency signaling', 'exp' => '4 Years', 'blood' => 'A+', 'bank' => 'Central Savings Bank', 'basic' => 16500.00, 'allow' => 1500.00, 'ot' => 100.00, 'status' => 'active', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2024-10-15', 'notes' => 'Strong vigilance during night shifts at logistics depot.'],
+            ['code' => 'SEC-G-008', 'gender' => 'Male', 'dob' => '1997-09-17', 'desig' => 'Security Guard', 'qual' => 'High School Diploma', 'train' => 'Mall security protocol & parking ticketing systems', 'exp' => '1.5 Years', 'blood' => 'O+', 'bank' => 'National Commercial Bank', 'basic' => 16500.00, 'allow' => 1500.00, 'ot' => 100.00, 'status' => 'active', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2025-02-01', 'notes' => 'Active at commercial mall parking entry.'],
+            ['code' => 'SEC-G-009', 'gender' => 'Male', 'dob' => '1993-02-14', 'desig' => 'Security Guard', 'qual' => 'Secondary School', 'train' => 'Physical drill and emergency evacuation training', 'exp' => '3.5 Years', 'blood' => 'B+', 'bank' => 'Regional Trust Bank', 'basic' => 16500.00, 'allow' => 1500.00, 'ot' => 100.00, 'status' => 'active', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2024-11-01', 'notes' => 'Available for rotation and replacement duties.'],
+            ['code' => 'SEC-G-010', 'gender' => 'Male', 'dob' => '1991-06-25', 'desig' => 'Security Guard', 'qual' => 'Secondary School', 'train' => 'Industrial security basics', 'exp' => '2 Years', 'blood' => 'AB-', 'bank' => 'National Commercial Bank', 'basic' => 16000.00, 'allow' => 1000.00, 'ot' => 100.00, 'status' => 'active', 'pv' => 'pending', 'emp' => 'contract', 'join' => '2025-05-10', 'notes' => 'Currently available in reserve pool.'],
+            ['code' => 'SEC-G-011', 'gender' => 'Male', 'dob' => '1987-10-10', 'desig' => 'Field Officer', 'qual' => 'Bachelor of Science', 'train' => 'Supervisor & Security Audit Certified', 'exp' => '9 Years', 'blood' => 'O+', 'bank' => 'Metro Trust Bank', 'basic' => 28000.00, 'allow' => 4500.00, 'ot' => 160.00, 'status' => 'active', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2023-01-15', 'notes' => 'Field Officer conducting random spot-checks and night supervision.'],
+            ['code' => 'SEC-G-012', 'gender' => 'Male', 'dob' => '1995-01-08', 'desig' => 'Security Guard', 'qual' => 'Secondary School', 'train' => 'Certified security guard', 'exp' => '2 Years', 'blood' => 'A+', 'bank' => 'National Commercial Bank', 'basic' => 16500.00, 'allow' => 1500.00, 'ot' => 100.00, 'status' => 'resigned', 'pv' => 'verified', 'emp' => 'full_time', 'join' => '2024-04-10', 'notes' => 'Resigned on personal grounds in October 2026.'],
         ];
 
         $createdGuards = [];
-        foreach ($guardsData as $gData) {
-            $guard = Guard::create($gData);
+        foreach ($guardSpecs as $idx => $spec) {
+            $personName = CountryProfile::samplePerson($idx + 4, $seedCountry);
+            $gLoc = CountryProfile::sampleLocation($idx, $seedCountry);
+            $slug = Str::slug($personName, '.');
+
+            $guard = Guard::create([
+                'guard_code' => $spec['code'],
+                'full_name' => $personName,
+                'father_name' => CountryProfile::samplePerson($idx + 1, $seedCountry),
+                'dob' => $spec['dob'],
+                'gender' => $spec['gender'],
+                'phone' => CountryProfile::samplePhone($idx + 2, $seedCountry),
+                'alternate_phone' => ($idx % 3 === 0) ? CountryProfile::samplePhone($idx + 5, $seedCountry) : null,
+                'email' => "{$slug}.{$idx}@example.com",
+                'permanent_address' => $gLoc['full'],
+                'current_address' => $gLoc['full'],
+                'emergency_contact_name' => CountryProfile::samplePerson($idx + 2, $seedCountry) . ' (Family)',
+                'emergency_contact_phone' => CountryProfile::samplePhone($idx + 6, $seedCountry),
+                'aadhaar_reference' => str_pad((string) (784512980000 + $idx * 1111), 12, '0', STR_PAD_LEFT),
+                'pan_number' => CountryProfile::sampleTaxId($idx, $seedCountry),
+                'police_verification_status' => $spec['pv'],
+                'police_verification_ref' => sprintf('PV/2025/%04d', 890 + $idx),
+                'background_verification_status' => 'verified',
+                'joining_date' => $spec['join'],
+                'employment_type' => $spec['emp'],
+                'designation' => $spec['desig'],
+                'qualification' => $spec['qual'],
+                'training_details' => $spec['train'],
+                'experience_years' => $spec['exp'],
+                'blood_group' => $spec['blood'],
+                'bank_name' => $spec['bank'],
+                'account_holder_name' => $personName,
+                'account_number' => (string) (30987650000 + $idx * 12345),
+                'ifsc_code' => sprintf('BANK000%04d', 1200 + $idx),
+                'salary_type' => 'monthly',
+                'basic_salary' => CountryProfile::scaledAmount($spec['basic'], $seedCountry),
+                'allowances' => CountryProfile::scaledAmount($spec['allow'], $seedCountry),
+                'overtime_rate' => CountryProfile::scaledAmount($spec['ot'], $seedCountry),
+                'status' => $spec['status'],
+                'notes' => $spec['notes'],
+            ]);
+
             $createdGuards[$guard->guard_code] = $guard;
 
-            // Add standard document record
             GuardDocument::create([
                 'guard_id' => $guard->id,
                 'document_type' => 'aadhaar',
-                'document_title' => 'Aadhaar Card Copy',
+                'document_title' => 'National ID Copy',
                 'document_number' => $guard->masked_aadhaar,
-                'file_path' => 'documents/sample_aadhaar.pdf',
+                'file_path' => 'documents/sample_id.pdf',
             ]);
 
             GuardDocument::create([
@@ -737,8 +374,7 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        // 7. Deployments (Non-overlapping, strictly valid)
-        // Site 1 (Tech Park): G-001 (MORN), G-005 (NIGH)
+        // 7. Deployments
         $dep1 = Deployment::create([
             'guard_id' => $createdGuards['SEC-G-001']->id,
             'site_id' => $site1->id,
@@ -749,7 +385,7 @@ class DatabaseSeeder extends Seeder
             'status' => 'active',
         ]);
 
-        $dep2 = Deployment::create([
+        Deployment::create([
             'guard_id' => $createdGuards['SEC-G-005']->id,
             'site_id' => $site1->id,
             'shift_id' => $shiftNigh->id,
@@ -759,8 +395,7 @@ class DatabaseSeeder extends Seeder
             'status' => 'active',
         ]);
 
-        // Site 2 (Brahmaputra Heights): G-002 (MORN), G-006 (EVEN)
-        $dep3 = Deployment::create([
+        Deployment::create([
             'guard_id' => $createdGuards['SEC-G-002']->id,
             'site_id' => $site2->id,
             'shift_id' => $shiftMorn->id,
@@ -770,7 +405,7 @@ class DatabaseSeeder extends Seeder
             'status' => 'active',
         ]);
 
-        $dep4 = Deployment::create([
+        Deployment::create([
             'guard_id' => $createdGuards['SEC-G-006']->id,
             'site_id' => $site2->id,
             'shift_id' => $shiftEven->id,
@@ -780,18 +415,17 @@ class DatabaseSeeder extends Seeder
             'status' => 'active',
         ]);
 
-        // Site 3 (Kamakhya Logistics): G-003 (GEN), G-007 (NIGH)
-        $dep5 = Deployment::create([
+        Deployment::create([
             'guard_id' => $createdGuards['SEC-G-003']->id,
             'site_id' => $site3->id,
             'shift_id' => $shiftGen->id,
-            'designation' => 'Armed Gunman',
+            'designation' => 'Armed Guard',
             'start_date' => Carbon::parse('2026-08-01'),
             'duty_instructions' => 'Armed security at cash desk & high-value electronics bay',
             'status' => 'active',
         ]);
 
-        $dep6 = Deployment::create([
+        Deployment::create([
             'guard_id' => $createdGuards['SEC-G-007']->id,
             'site_id' => $site3->id,
             'shift_id' => $shiftNigh->id,
@@ -801,18 +435,17 @@ class DatabaseSeeder extends Seeder
             'status' => 'active',
         ]);
 
-        // Site 4 (Silver Square Mall): G-004 (MORN), G-008 (EVEN)
-        $dep7 = Deployment::create([
+        Deployment::create([
             'guard_id' => $createdGuards['SEC-G-004']->id,
             'site_id' => $site4->id,
             'shift_id' => $shiftMorn->id,
             'designation' => 'Lady Guard',
             'start_date' => Carbon::parse('2026-08-10'),
-            'duty_instructions' => 'North atrium female frisking & customer assistance',
+            'duty_instructions' => 'North atrium screening & customer assistance',
             'status' => 'active',
         ]);
 
-        $dep8 = Deployment::create([
+        Deployment::create([
             'guard_id' => $createdGuards['SEC-G-008']->id,
             'site_id' => $site4->id,
             'shift_id' => $shiftEven->id,
@@ -845,7 +478,6 @@ class DatabaseSeeder extends Seeder
         }
 
         // 9. Attendance
-        // Create past 7 days attendance for all active deployed guards
         for ($d = 6; $d >= 0; $d--) {
             $date = $today->copy()->subDays($d);
             foreach ($rosterPairs as $pair) {
@@ -853,7 +485,6 @@ class DatabaseSeeder extends Seeder
                 $overtime = 0.00;
                 $late = 0;
 
-                // Simulate realistic variety
                 if ($d === 1 && $pair[1] === $createdGuards['SEC-G-005']->id) {
                     $status = 'overtime';
                     $overtime = 2.00;
@@ -873,8 +504,8 @@ class DatabaseSeeder extends Seeder
                     'overtime_hours' => $overtime,
                     'verified_by_id' => $supervisor->id,
                     'remarks' => $d === 0 ? 'Today verified on duty' : 'Regular duty completed',
-                    'latitude' => 26.1445169,
-                    'longitude' => 91.7362365,
+                    'latitude' => 12.9715987,
+                    'longitude' => 77.5945627,
                 ]);
 
                 if ($late > 0) {
@@ -890,7 +521,6 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // Add 1 guard on approved leave today
         Attendance::create([
             'guard_id' => $createdGuards['SEC-G-009']->id,
             'attendance_date' => $today->toDateString(),
@@ -898,7 +528,6 @@ class DatabaseSeeder extends Seeder
             'remarks' => 'Approved casual leave',
         ]);
 
-        // Add 1 absent guard
         Attendance::create([
             'guard_id' => $createdGuards['SEC-G-010']->id,
             'attendance_date' => $today->toDateString(),
@@ -913,7 +542,7 @@ class DatabaseSeeder extends Seeder
             'start_date' => $today->copy()->subDay()->toDateString(),
             'end_date' => $today->copy()->addDay()->toDateString(),
             'days_count' => 3,
-            'reason' => 'Family ceremony in village',
+            'reason' => 'Family ceremony',
             'status' => 'approved',
             'approved_by_id' => $hr->id,
         ]);
@@ -929,25 +558,27 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 11. Salary Advances
+        $advAmt1 = CountryProfile::scaledAmount(5000.00, $seedCountry);
+        $advRec1 = CountryProfile::scaledAmount(2500.00, $seedCountry);
         SalaryAdvance::create([
             'guard_id' => $createdGuards['SEC-G-001']->id,
             'advance_code' => 'ADV-2026-001',
-            'amount' => 5000.00,
+            'amount' => $advAmt1,
             'request_date' => $today->copy()->subDays(20)->toDateString(),
             'status' => 'approved',
             'approved_by_id' => $admin->id,
-            'recovered_amount' => 2500.00,
+            'recovered_amount' => $advRec1,
             'reason' => 'Children school admission fee',
         ]);
 
         SalaryAdvance::create([
             'guard_id' => $createdGuards['SEC-G-006']->id,
             'advance_code' => 'ADV-2026-002',
-            'amount' => 3000.00,
+            'amount' => CountryProfile::scaledAmount(3000.00, $seedCountry),
             'request_date' => $today->copy()->subDays(5)->toDateString(),
             'status' => 'pending',
             'recovered_amount' => 0.00,
-            'reason' => 'Emergency motorcycle repair',
+            'reason' => 'Emergency vehicle repair',
         ]);
 
         // 12. Payroll for previous month (October 2026)
@@ -968,11 +599,11 @@ class DatabaseSeeder extends Seeder
             $workingDays = 31;
             $present = 30.0;
             $overtimeHrs = ($idx === 0) ? 6.00 : 0.00;
-            $overtimeRate = $g->overtime_rate;
-            $overtimeAmt = $overtimeHrs * $overtimeRate;
-            $advanceDed = ($g->guard_code === 'SEC-G-001') ? 2500.00 : 0.00;
-            $gross = $g->basic_salary + $g->allowances + $overtimeAmt;
-            $net = $gross - $advanceDed;
+            $overtimeRate = (float) $g->overtime_rate;
+            $overtimeAmt = round($overtimeHrs * $overtimeRate, 2);
+            $advanceDed = ($g->guard_code === 'SEC-G-001') ? $advRec1 : 0.00;
+            $gross = round((float) $g->basic_salary + (float) $g->allowances + $overtimeAmt, 2);
+            $net = round($gross - $advanceDed, 2);
 
             Payroll::create([
                 'payroll_code' => sprintf('PAY-%04d%02d-%03d', $prevYear, $prevMonth, $idx + 1),
@@ -995,167 +626,172 @@ class DatabaseSeeder extends Seeder
                 'status' => 'paid',
                 'payment_date' => Carbon::parse('2026-11-05'),
                 'payment_mode' => 'bank_transfer',
-                'payment_reference' => 'NEFT' . rand(10000000, 99999999),
+                'payment_reference' => 'TXN' . rand(10000000, 99999999),
                 'notes' => 'Disbursed via bank transfer on 5th Nov',
                 'generated_by_id' => $accountant->id,
             ]);
         }
 
-        // Create pending payroll draft for current month (November 2026) for G-001 & G-002
+        // Pending payroll draft for current month (November 2026)
+        $g1 = $createdGuards['SEC-G-001'];
+        $g1OtAmt = round(4.00 * (float) $g1->overtime_rate, 2);
+        $g1Gross = round((float) $g1->basic_salary + (float) $g1->allowances + $g1OtAmt, 2);
         Payroll::create([
             'payroll_code' => 'PAY-202611-001',
-            'guard_id' => $createdGuards['SEC-G-001']->id,
+            'guard_id' => $g1->id,
             'month' => 11,
             'year' => 2026,
             'salary_type' => 'monthly',
-            'basic_salary' => 19500.00,
-            'allowances' => 2500.00,
+            'basic_salary' => $g1->basic_salary,
+            'allowances' => $g1->allowances,
             'overtime_hours' => 4.00,
-            'overtime_rate' => 120.00,
-            'overtime_amount' => 480.00,
+            'overtime_rate' => $g1->overtime_rate,
+            'overtime_amount' => $g1OtAmt,
             'total_working_days' => 30,
             'present_days' => 24.0,
             'leave_deductions' => 0.00,
-            'advance_deductions' => 2500.00,
+            'advance_deductions' => $advRec1,
             'other_deductions' => 0.00,
-            'gross_salary' => 22480.00,
-            'net_salary' => 19980.00,
+            'gross_salary' => $g1Gross,
+            'net_salary' => round($g1Gross - $advRec1, 2),
             'status' => 'pending',
             'notes' => 'Calculation based on attendance till 24th Nov',
             'generated_by_id' => $accountant->id,
         ]);
 
         // 13. Invoices & Billing
-        // Invoice 1: Tech Park - Paid
-        $inv1 = Invoice::create([
-            'invoice_number' => 'TSA-INV-2026-101',
-            'client_id' => $client1->id,
-            'site_id' => $site1->id,
-            'billing_period' => 'October 2026',
-            'issue_date' => Carbon::parse('2026-11-01'),
-            'due_date' => Carbon::parse('2026-11-30'),
-            'guard_count' => 3,
-            'rate_per_guard' => 26000.00,
-            'subtotal' => 78000.00,
-            'additional_charges' => 2000.00,
-            'additional_charges_desc' => 'Baggage scanner operator premium',
-            'discount_amount' => 0.00,
-            'gst_rate' => 18.00,
-            'cgst_amount' => 7200.00,
-            'sgst_amount' => 7200.00,
-            'igst_amount' => 0.00,
-            'total_amount' => 94400.00,
-            'paid_amount' => 94400.00,
-            'balance_amount' => 0.00,
+        $makeInvoice = function (array $cfg) use ($taxRate) {
+            $subtotal = round(($cfg['guards'] * $cfg['rate']) + $cfg['add'] - $cfg['disc'], 2);
+            $taxTotal = round(($subtotal * $taxRate) / 100, 2);
+            $halfTax = round($taxTotal / 2, 2);
+            $total = round($subtotal + $taxTotal, 2);
+            $paid = $cfg['paid'] === 'full' ? $total : $cfg['paid'];
+            $balance = max(0, round($total - $paid, 2));
+
+            return Invoice::create([
+                'invoice_number' => $cfg['number'],
+                'client_id' => $cfg['client']->id,
+                'site_id' => $cfg['site']->id,
+                'billing_period' => $cfg['period'],
+                'issue_date' => Carbon::parse($cfg['issue']),
+                'due_date' => Carbon::parse($cfg['due']),
+                'guard_count' => $cfg['guards'],
+                'rate_per_guard' => $cfg['rate'],
+                'subtotal' => $subtotal,
+                'additional_charges' => $cfg['add'],
+                'additional_charges_desc' => $cfg['add_desc'] ?? null,
+                'discount_amount' => $cfg['disc'],
+                'gst_rate' => $taxRate,
+                'cgst_amount' => $halfTax,
+                'sgst_amount' => $taxTotal - $halfTax,
+                'igst_amount' => 0.00,
+                'total_amount' => $total,
+                'paid_amount' => $paid,
+                'balance_amount' => $balance,
+                'status' => $cfg['status'],
+                'notes' => $cfg['notes'],
+            ]);
+        };
+
+        $inv1 = $makeInvoice([
+            'number' => 'INV-2026-101',
+            'client' => $client1,
+            'site' => $site1,
+            'period' => 'October 2026',
+            'issue' => '2026-11-01',
+            'due' => '2026-11-30',
+            'guards' => 3,
+            'rate' => CountryProfile::scaledAmount(26000.00, $seedCountry),
+            'add' => CountryProfile::scaledAmount(2000.00, $seedCountry),
+            'add_desc' => 'Baggage scanner operator premium',
+            'disc' => 0.00,
+            'paid' => 'full',
             'status' => 'paid',
-            'notes' => 'Payment received via RTGS on 10th Nov.',
+            'notes' => 'Payment received via bank transfer on 10th Nov.',
         ]);
 
         InvoicePayment::create([
             'invoice_id' => $inv1->id,
             'payment_receipt_number' => 'REC-2026-001',
             'payment_date' => Carbon::parse('2026-11-10'),
-            'amount' => 94400.00,
+            'amount' => $inv1->total_amount,
             'payment_mode' => 'bank_transfer',
-            'transaction_reference' => 'HDFC-RTGS-9812401',
-            'notes' => 'Full payment against TSA-INV-2026-101',
+            'transaction_reference' => 'WIRE-9812401',
+            'notes' => 'Full payment against INV-2026-101',
             'recorded_by_id' => $accountant->id,
         ]);
 
-        // Invoice 2: Brahmaputra Heights - Partially Paid
-        $inv2 = Invoice::create([
-            'invoice_number' => 'TSA-INV-2026-102',
-            'client_id' => $client2->id,
-            'site_id' => $site2->id,
-            'billing_period' => 'October 2026',
-            'issue_date' => Carbon::parse('2026-11-01'),
-            'due_date' => Carbon::parse('2026-11-15'),
-            'guard_count' => 2,
-            'rate_per_guard' => 24000.00,
-            'subtotal' => 48000.00,
-            'additional_charges' => 0.00,
-            'discount_amount' => 1000.00,
-            'gst_rate' => 18.00,
-            'cgst_amount' => 4230.00,
-            'sgst_amount' => 4230.00,
-            'igst_amount' => 0.00,
-            'total_amount' => 55460.00,
-            'paid_amount' => 30000.00,
-            'balance_amount' => 25460.00,
+        $partPaid = CountryProfile::scaledAmount(30000.00, $seedCountry);
+        $inv2 = $makeInvoice([
+            'number' => 'INV-2026-102',
+            'client' => $client2,
+            'site' => $site2,
+            'period' => 'October 2026',
+            'issue' => '2026-11-01',
+            'due' => '2026-11-15',
+            'guards' => 2,
+            'rate' => CountryProfile::scaledAmount(24000.00, $seedCountry),
+            'add' => 0.00,
+            'disc' => CountryProfile::scaledAmount(1000.00, $seedCountry),
+            'paid' => $partPaid,
             'status' => 'partially_paid',
-            'notes' => 'Part payment of Rs. 30,000 received. Balance cheque expected by end of month.',
+            'notes' => 'Part payment of ' . CountryProfile::formatMoney($partPaid, 2, $seedCountry) . ' received. Balance expected by end of month.',
         ]);
 
         InvoicePayment::create([
             'invoice_id' => $inv2->id,
             'payment_receipt_number' => 'REC-2026-002',
             'payment_date' => Carbon::parse('2026-11-12'),
-            'amount' => 30000.00,
+            'amount' => $partPaid,
             'payment_mode' => 'cheque',
-            'transaction_reference' => 'CHQ-890112-SBI',
+            'transaction_reference' => 'CHQ-890112',
             'notes' => 'Part payment cheque cleared',
             'recorded_by_id' => $accountant->id,
         ]);
 
-        // Invoice 3: Kamakhya Mega Warehousing - Sent (Outstanding)
-        Invoice::create([
-            'invoice_number' => 'TSA-INV-2026-103',
-            'client_id' => $client3->id,
-            'site_id' => $site3->id,
-            'billing_period' => 'October 2026',
-            'issue_date' => Carbon::parse('2026-11-05'),
-            'due_date' => Carbon::parse('2026-12-05'),
-            'guard_count' => 3,
-            'rate_per_guard' => 27000.00,
-            'subtotal' => 81000.00,
-            'additional_charges' => 3000.00,
-            'additional_charges_desc' => 'Armed guard ammunition & patrol charge',
-            'discount_amount' => 0.00,
-            'gst_rate' => 18.00,
-            'cgst_amount' => 7560.00,
-            'sgst_amount' => 7560.00,
-            'igst_amount' => 0.00,
-            'total_amount' => 99120.00,
-            'paid_amount' => 0.00,
-            'balance_amount' => 99120.00,
+        $makeInvoice([
+            'number' => 'INV-2026-103',
+            'client' => $client3,
+            'site' => $site3,
+            'period' => 'October 2026',
+            'issue' => '2026-11-05',
+            'due' => '2026-12-05',
+            'guards' => 3,
+            'rate' => CountryProfile::scaledAmount(27000.00, $seedCountry),
+            'add' => CountryProfile::scaledAmount(3000.00, $seedCountry),
+            'add_desc' => 'Armed guard equipment & patrol charge',
+            'disc' => 0.00,
+            'paid' => 0.00,
             'status' => 'sent',
             'notes' => 'Invoice dispatched. Due on 5th Dec.',
         ]);
 
-        // Invoice 4: Silver Square Mall - Overdue
-        Invoice::create([
-            'invoice_number' => 'TSA-INV-2026-094',
-            'client_id' => $client4->id,
-            'site_id' => $site4->id,
-            'billing_period' => 'September 2026',
-            'issue_date' => Carbon::parse('2026-10-01'),
-            'due_date' => Carbon::parse('2026-10-25'),
-            'guard_count' => 4,
-            'rate_per_guard' => 25000.00,
-            'subtotal' => 100000.00,
-            'additional_charges' => 0.00,
-            'discount_amount' => 0.00,
-            'gst_rate' => 18.00,
-            'cgst_amount' => 9000.00,
-            'sgst_amount' => 9000.00,
-            'igst_amount' => 0.00,
-            'total_amount' => 118000.00,
-            'paid_amount' => 0.00,
-            'balance_amount' => 118000.00,
+        $makeInvoice([
+            'number' => 'INV-2026-094',
+            'client' => $client4,
+            'site' => $site4,
+            'period' => 'September 2026',
+            'issue' => '2026-10-01',
+            'due' => '2026-10-25',
+            'guards' => 4,
+            'rate' => CountryProfile::scaledAmount(25000.00, $seedCountry),
+            'add' => 0.00,
+            'disc' => 0.00,
+            'paid' => 0.00,
             'status' => 'overdue',
             'notes' => 'Payment overdue by 30 days. Reminder notice sent to management.',
         ]);
 
         // 14. Equipment & Uniform Inventory
         $itemsData = [
-            ['item_code' => 'EQP-UNI-001', 'name' => 'Agency Uniform Set (Shirt + Trouser + Beret)', 'category' => 'uniform', 'total_quantity' => 50, 'available_quantity' => 28, 'unit_cost' => 1250.00],
-            ['item_code' => 'EQP-SHO-001', 'name' => 'Steel-Toe Tactical Security Boots', 'category' => 'shoes', 'total_quantity' => 40, 'available_quantity' => 20, 'unit_cost' => 950.00],
-            ['item_code' => 'EQP-TOR-001', 'name' => 'High-Power Rechargeable LED Search Torch', 'category' => 'torch', 'total_quantity' => 25, 'available_quantity' => 14, 'unit_cost' => 650.00],
-            ['item_code' => 'EQP-BAT-001', 'name' => 'Polycarbonate Fibre Lathi / Baton (1 meter)', 'category' => 'baton', 'total_quantity' => 35, 'available_quantity' => 22, 'unit_cost' => 320.00],
-            ['item_code' => 'EQP-WKI-001', 'name' => 'Motorola Two-Way VHF Walkie-Talkie Set', 'category' => 'communication', 'total_quantity' => 15, 'available_quantity' => 7, 'unit_cost' => 3800.00],
-            ['item_code' => 'EQP-RNC-001', 'name' => 'Heavy-Duty Fluorescent Raincoat', 'category' => 'raincoat', 'total_quantity' => 30, 'available_quantity' => 18, 'unit_cost' => 580.00],
-            ['item_code' => 'EQP-SAF-001', 'name' => 'Reflective Night Patrol Safety Jacket', 'category' => 'safety_gear', 'total_quantity' => 40, 'available_quantity' => 24, 'unit_cost' => 280.00],
-            ['item_code' => 'EQP-IDC-001', 'name' => 'RFID Lanyard ID Badge Card', 'category' => 'id_card', 'total_quantity' => 100, 'available_quantity' => 65, 'unit_cost' => 85.00],
+            ['item_code' => 'EQP-UNI-001', 'name' => 'Agency Uniform Set (Shirt + Trouser + Beret)', 'category' => 'uniform', 'total_quantity' => 50, 'available_quantity' => 28, 'unit_cost' => CountryProfile::scaledAmount(1250.00, $seedCountry)],
+            ['item_code' => 'EQP-SHO-001', 'name' => 'Steel-Toe Tactical Security Boots', 'category' => 'shoes', 'total_quantity' => 40, 'available_quantity' => 20, 'unit_cost' => CountryProfile::scaledAmount(950.00, $seedCountry)],
+            ['item_code' => 'EQP-TOR-001', 'name' => 'High-Power Rechargeable LED Search Torch', 'category' => 'torch', 'total_quantity' => 25, 'available_quantity' => 14, 'unit_cost' => CountryProfile::scaledAmount(650.00, $seedCountry)],
+            ['item_code' => 'EQP-BAT-001', 'name' => 'Polycarbonate Security Baton (1 meter)', 'category' => 'baton', 'total_quantity' => 35, 'available_quantity' => 22, 'unit_cost' => CountryProfile::scaledAmount(320.00, $seedCountry)],
+            ['item_code' => 'EQP-WKI-001', 'name' => 'Two-Way VHF Walkie-Talkie Set', 'category' => 'communication', 'total_quantity' => 15, 'available_quantity' => 7, 'unit_cost' => CountryProfile::scaledAmount(3800.00, $seedCountry)],
+            ['item_code' => 'EQP-RNC-001', 'name' => 'Heavy-Duty Fluorescent Raincoat', 'category' => 'raincoat', 'total_quantity' => 30, 'available_quantity' => 18, 'unit_cost' => CountryProfile::scaledAmount(580.00, $seedCountry)],
+            ['item_code' => 'EQP-SAF-001', 'name' => 'Reflective Night Patrol Safety Jacket', 'category' => 'safety_gear', 'total_quantity' => 40, 'available_quantity' => 24, 'unit_cost' => CountryProfile::scaledAmount(280.00, $seedCountry)],
+            ['item_code' => 'EQP-IDC-001', 'name' => 'RFID Lanyard ID Badge Card', 'category' => 'id_card', 'total_quantity' => 100, 'available_quantity' => 65, 'unit_cost' => CountryProfile::scaledAmount(85.00, $seedCountry)],
         ];
 
         $createdEquipment = [];
@@ -1163,7 +799,6 @@ class DatabaseSeeder extends Seeder
             $createdEquipment[$eq['item_code']] = EquipmentItem::create($eq);
         }
 
-        // Issue equipment to guards
         EquipmentAssignment::create([
             'equipment_item_id' => $createdEquipment['EQP-UNI-001']->id,
             'guard_id' => $createdGuards['SEC-G-001']->id,
@@ -1195,16 +830,21 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 15. Incidents
+        $g4 = $createdGuards['SEC-G-004'];
+        $g2 = $createdGuards['SEC-G-002'];
+        $g7 = $createdGuards['SEC-G-007'];
+        $g3 = $createdGuards['SEC-G-003'];
+
         Incident::create([
             'incident_code' => 'INC-2026-001',
             'client_id' => $client4->id,
             'site_id' => $site4->id,
             'incident_datetime' => Carbon::parse('2026-11-18 17:35:00'),
-            'reported_by' => 'Rina Begum (Lady Guard)',
+            'reported_by' => "{$g4->full_name} (Lady Guard)",
             'category' => 'theft',
             'description' => 'A shopper left a handbag containing cash and mobile at 2nd floor seating area. Recovered by guard on duty and secured in mall control room.',
-            'action_taken' => 'Verified customer ID and handed over bag intact in presence of Mall Admin Neha Agarwal.',
-            'involved_guards' => 'SEC-G-004 (Rina Begum)',
+            'action_taken' => "Verified customer ID and handed over bag intact in presence of {$client4->contact_person}.",
+            'involved_guards' => "SEC-G-004 ({$g4->full_name})",
             'resolution_status' => 'resolved',
             'confidential' => false,
             'resolved_at' => Carbon::parse('2026-11-18 19:15:00'),
@@ -1215,11 +855,11 @@ class DatabaseSeeder extends Seeder
             'client_id' => $client2->id,
             'site_id' => $site2->id,
             'incident_datetime' => Carbon::parse('2026-11-20 21:10:00'),
-            'reported_by' => 'Dhrubajyoti Deka',
+            'reported_by' => $g2->full_name,
             'category' => 'visitor_dispute',
-            'description' => 'An aggressive visitor refused to provide mobile number and car registration at the society boom barrier and argued with gate guard.',
-            'action_taken' => 'Supervisor Ramesh Bordoloi reached gate, contacted resident Flat 402, verified guest and pacified situation.',
-            'involved_guards' => 'SEC-G-002 (Dhrubajyoti Deka)',
+            'description' => 'An aggressive visitor refused to provide phone number and vehicle registration at the residential boom barrier and argued with gate guard.',
+            'action_taken' => "Supervisor {$supervisor->name} reached gate, contacted resident Unit 402, verified guest and pacified situation.",
+            'involved_guards' => "SEC-G-002 ({$g2->full_name})",
             'resolution_status' => 'closed',
             'confidential' => false,
             'resolved_at' => Carbon::parse('2026-11-20 21:40:00'),
@@ -1230,11 +870,11 @@ class DatabaseSeeder extends Seeder
             'client_id' => $client3->id,
             'site_id' => $site3->id,
             'incident_datetime' => Carbon::parse('2026-11-23 02:40:00'),
-            'reported_by' => 'Tapan Hazarika',
+            'reported_by' => $g7->full_name,
             'category' => 'unauthorized_entry',
             'description' => 'Two unidentified individuals attempted to cut perimeter fence wire near north-west corner of logistics warehouse yard.',
-            'action_taken' => 'Guard Tapan flashed searchlight, raised siren alarm and alerted armed guard Manoj Rabha. Intruders fled into adjoining fields. Police Changsari PS notified.',
-            'involved_guards' => 'SEC-G-007 (Tapan Hazarika), SEC-G-003 (Manoj Rabha)',
+            'action_taken' => "Guard {$g7->full_name} flashed searchlight, raised siren alarm and alerted armed guard {$g3->full_name}. Intruders fled and local police were notified.",
+            'involved_guards' => "SEC-G-007 ({$g7->full_name}), SEC-G-003 ({$g3->full_name})",
             'resolution_status' => 'investigating',
             'confidential' => true,
         ]);
@@ -1244,10 +884,10 @@ class DatabaseSeeder extends Seeder
             'expense_code' => 'EXP-2026-081',
             'expense_date' => Carbon::parse('2026-11-04'),
             'category' => 'uniform_expenses',
-            'amount' => 18500.00,
+            'amount' => CountryProfile::scaledAmount(18500.00, $seedCountry),
             'payment_mode' => 'bank_transfer',
-            'payee' => 'National Garments & Uniform Makers Guwahati',
-            'reference_number' => 'UPI/98124401',
+            'payee' => 'National Garments & Uniform Makers',
+            'reference_number' => 'TXN/98124401',
             'description' => 'Procurement of 15 sets of winter jackets and dark blue trousers for guards',
             'created_by_id' => $accountant->id,
         ]);
@@ -1256,9 +896,9 @@ class DatabaseSeeder extends Seeder
             'expense_code' => 'EXP-2026-082',
             'expense_date' => Carbon::parse('2026-11-08'),
             'category' => 'equipment_expenses',
-            'amount' => 6400.00,
+            'amount' => CountryProfile::scaledAmount(6400.00, $seedCountry),
             'payment_mode' => 'cash',
-            'payee' => 'Pioneer Electronics Panbazar',
+            'payee' => 'Pioneer Electronics Supply',
             'reference_number' => 'CASH-REC-1102',
             'description' => 'Purchase of rechargeable lithium batteries and chargers for night torches',
             'created_by_id' => $accountant->id,
@@ -1268,11 +908,11 @@ class DatabaseSeeder extends Seeder
             'expense_code' => 'EXP-2026-083',
             'expense_date' => Carbon::parse('2026-11-15'),
             'category' => 'transportation',
-            'amount' => 4500.00,
+            'amount' => CountryProfile::scaledAmount(4500.00, $seedCountry),
             'payment_mode' => 'upi',
-            'payee' => 'Indian Oil Corporation Petrol Pump Ulubari',
-            'reference_number' => 'UPI/12093488',
-            'description' => 'Fuel reimbursement for site supervisor motorcycle inspection rounds',
+            'payee' => 'Metro Fuel Station',
+            'reference_number' => 'PAY/12093488',
+            'description' => 'Fuel reimbursement for site supervisor patrol inspection rounds',
             'created_by_id' => $operations->id,
         ]);
 
@@ -1280,11 +920,11 @@ class DatabaseSeeder extends Seeder
             'expense_code' => 'EXP-2026-084',
             'expense_date' => Carbon::parse('2026-11-01'),
             'category' => 'office_rent',
-            'amount' => 35000.00,
+            'amount' => CountryProfile::scaledAmount(35000.00, $seedCountry),
             'payment_mode' => 'bank_transfer',
-            'payee' => 'Pranab Kumar Goswami (Landlord)',
-            'reference_number' => 'NEFT-RENT-NOV26',
-            'description' => 'Agency central office rent for Christian Basti premises for Nov 2026',
+            'payee' => CountryProfile::samplePerson(0, $seedCountry) . ' (Property Landlord)',
+            'reference_number' => 'RENT-NOV26',
+            'description' => 'Agency central office rent for head office premises for Nov 2026',
             'created_by_id' => $accountant->id,
         ]);
 
@@ -1292,17 +932,17 @@ class DatabaseSeeder extends Seeder
             'expense_code' => 'EXP-2026-085',
             'expense_date' => Carbon::parse('2026-11-12'),
             'category' => 'electricity',
-            'amount' => 5200.00,
+            'amount' => CountryProfile::scaledAmount(5200.00, $seedCountry),
             'payment_mode' => 'bank_transfer',
-            'payee' => 'APDCL (Assam Power Distribution Company Ltd.)',
-            'reference_number' => 'APDCL-CONS-99120',
+            'payee' => 'City Power & Utilities Corp.',
+            'reference_number' => 'UTIL-CONS-99120',
             'description' => 'Electricity bill payment for head office',
             'created_by_id' => $accountant->id,
         ]);
 
         // 17. Audit Logs
         AuditLog::log('system_initialized', 'system', null, 'System database seeded with demo data and business settings.');
-        AuditLog::log('created', 'clients', $client1->id, 'Created client Brahmaputra Tech Park Ltd.');
-        AuditLog::log('created', 'deployments', $dep1->id, 'Deployed guard Bhaben Chandra Nath to Tech Park Tower A.');
+        AuditLog::log('created', 'clients', $client1->id, "Created client {$client1->client_name}.");
+        AuditLog::log('created', 'deployments', $dep1->id, "Deployed guard {$g1->full_name} to {$site1->site_name}.");
     }
 }

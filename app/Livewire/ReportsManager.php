@@ -29,7 +29,8 @@ class ReportsManager extends Component
 
     public function exportCsv()
     {
-        $filename = "thrumble_security_agency_{$this->reportType}_report_" . date('Ymd_His') . ".csv";
+        $slug = \Illuminate\Support\Str::slug(config('branding.name', 'security_operations_suite'), '_');
+        $filename = "{$slug}_{$this->reportType}_report_" . date('Ymd_His') . ".csv";
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
@@ -49,6 +50,8 @@ class ReportsManager extends Component
 
     public function getReportData(): array
     {
+        $currencySymbol = \App\Models\Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol());
+
         switch ($this->reportType) {
             case 'guards':
                 $rows = Guard::orderBy('guard_code')->get()->map(fn($g) => [
@@ -66,19 +69,19 @@ class ReportsManager extends Component
                 $rows = Payroll::with('securityGuard')->where('month', $this->month)->where('year', $this->year)->get()->map(fn($p) => [
                     $p->payroll_code, $p->securityGuard->full_name ?? '', (float)$p->present_days, $p->gross_salary, $p->advance_deductions, $p->net_salary, ucfirst($p->status)
                 ])->toArray();
-                return ['title' => 'Monthly Payroll Report', 'columns' => ['Payroll #', 'Guard', 'Present Days', 'Gross (₹)', 'Advance Ded. (₹)', 'Net Payable (₹)', 'Status'], 'rows' => $rows];
+                return ['title' => 'Monthly Payroll Report', 'columns' => ['Payroll #', 'Guard', 'Present Days', "Gross ({$currencySymbol})", "Advance Ded. ({$currencySymbol})", "Net Payable ({$currencySymbol})", 'Status'], 'rows' => $rows];
 
             case 'invoices':
                 $rows = Invoice::with('client')->orderBy('issue_date', 'desc')->get()->map(fn($i) => [
                     $i->invoice_number, $i->client->client_name ?? '', $i->billing_period, $i->total_amount, $i->paid_amount, $i->balance_amount, ucfirst(str_replace('_', ' ', $i->status))
                 ])->toArray();
-                return ['title' => 'Client Invoices & Outstanding Report', 'columns' => ['Invoice #', 'Client', 'Period', 'Total (₹)', 'Paid (₹)', 'Balance (₹)', 'Status'], 'rows' => $rows];
+                return ['title' => 'Client Invoices & Outstanding Report', 'columns' => ['Invoice #', 'Client', 'Period', "Total ({$currencySymbol})", "Paid ({$currencySymbol})", "Balance ({$currencySymbol})", 'Status'], 'rows' => $rows];
 
             case 'expenses':
                 $rows = Expense::orderBy('expense_date', 'desc')->get()->map(fn($e) => [
                     $e->expense_code, $e->expense_date->format('d M Y'), ucfirst(str_replace('_', ' ', $e->category)), $e->payee, $e->amount, ucfirst(str_replace('_', ' ', $e->payment_mode))
                 ])->toArray();
-                return ['title' => 'Agency Expense Report', 'columns' => ['Voucher #', 'Date', 'Category', 'Payee', 'Amount (₹)', 'Mode'], 'rows' => $rows];
+                return ['title' => 'Agency Expense Report', 'columns' => ['Voucher #', 'Date', 'Category', 'Payee', "Amount ({$currencySymbol})", 'Mode'], 'rows' => $rows];
 
             case 'incidents':
                 $rows = Incident::with('site')->orderBy('incident_datetime', 'desc')->get()->map(fn($inc) => [

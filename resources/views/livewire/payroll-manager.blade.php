@@ -1,15 +1,18 @@
 <div class="space-y-3.5">
+    @php
+        $cur = \App\Models\Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol());
+    @endphp
 
     <!-- FINANCIAL SUMMARY CARDS -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 no-print">
         <div class="bg-white p-3 rounded border border-slate-200 shadow-xs">
             <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Gross Payroll</span>
-            <div class="mt-1 text-base font-bold text-slate-900">₹{{ number_format($totalGross) }}</div>
+            <div class="mt-1 text-base font-bold text-slate-900">{{ $cur }}{{ number_format($totalGross) }}</div>
             <span class="text-[10px] text-slate-400">Total earned before deductions</span>
         </div>
         <div class="bg-white p-3 rounded border border-slate-200 shadow-xs">
             <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Net Payable</span>
-            <div class="mt-1 text-base font-bold text-blue-700">₹{{ number_format($totalNet) }}</div>
+            <div class="mt-1 text-base font-bold text-blue-700">{{ $cur }}{{ number_format($totalNet) }}</div>
             <span class="text-[10px] text-slate-400">Total bank transfer obligations</span>
         </div>
         <div class="bg-white p-3 rounded border border-slate-200 shadow-xs">
@@ -88,25 +91,25 @@
                                 <span class="font-bold text-slate-900">{{ (float)$p->present_days }}</span>
                                 <span class="text-slate-400 text-[10px]">/ {{ $p->total_working_days }} days</span>
                             </td>
-                            <td>₹{{ number_format($p->basic_salary) }}</td>
-                            <td>₹{{ number_format($p->allowances) }}</td>
+                            <td>{{ $cur }}{{ number_format($p->basic_salary) }}</td>
+                            <td>{{ $cur }}{{ number_format($p->allowances) }}</td>
                             <td>
                                 @if ($p->overtime_amount > 0)
-                                    <span class="text-indigo-700 font-semibold">₹{{ number_format($p->overtime_amount) }}</span>
-                                    <span class="text-[10px] text-slate-400 block font-sans">({{ (float)$p->overtime_hours }}h @ ₹{{ (float)$p->overtime_rate }})</span>
+                                    <span class="text-indigo-700 font-semibold">{{ $cur }}{{ number_format($p->overtime_amount) }}</span>
+                                    <span class="text-[10px] text-slate-400 block font-sans">({{ (float)$p->overtime_hours }}h @ {{ $cur }}{{ (float)$p->overtime_rate }})</span>
                                 @else
-                                    <span class="text-slate-400">₹0</span>
+                                    <span class="text-slate-400">{{ $cur }}0</span>
                                 @endif
                             </td>
                             <td>
                                 @if ($p->advance_deductions > 0)
-                                    <span class="text-rose-700 font-semibold">-₹{{ number_format($p->advance_deductions) }}</span>
+                                    <span class="text-rose-700 font-semibold">-{{ $cur }}{{ number_format($p->advance_deductions) }}</span>
                                 @else
-                                    <span class="text-slate-400">₹0</span>
+                                    <span class="text-slate-400">{{ $cur }}0</span>
                                 @endif
                             </td>
                             <td>
-                                <span class="font-bold text-sm text-slate-900 font-mono">₹{{ number_format($p->net_salary) }}</span>
+                                <span class="font-bold text-sm text-slate-900 font-mono">{{ $cur }}{{ number_format($p->net_salary) }}</span>
                             </td>
                             <td class="font-sans">
                                 @if ($p->status === 'paid')
@@ -159,9 +162,9 @@
                     <div class="p-2.5 rounded bg-slate-50 border border-slate-200 flex items-center justify-between">
                         <div>
                             <span class="font-bold text-slate-900">{{ $selectedPayroll->securityGuard->full_name }}</span>
-                            <span class="text-[10px] text-slate-500 block">Bank: {{ $selectedPayroll->securityGuard->bank_name ?? 'SBI' }} &bull; A/C: {{ $selectedPayroll->securityGuard->account_number ?? 'N/A' }}</span>
+                            <span class="text-[10px] text-slate-500 block">Bank: {{ $selectedPayroll->securityGuard->bank_name ?? 'N/A' }} &bull; A/C: {{ $selectedPayroll->securityGuard->account_number ?? 'N/A' }}</span>
                         </div>
-                        <span class="font-bold text-base text-emerald-700 font-mono">₹{{ number_format($selectedPayroll->net_salary) }}</span>
+                        <span class="font-bold text-base text-emerald-700 font-mono">{{ $cur }}{{ number_format($selectedPayroll->net_salary) }}</span>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
@@ -222,7 +225,7 @@
                     </div>
 
                     <div>
-                        <label class="block font-medium text-slate-700 mb-0.5">Advance Amount (₹) *</label>
+                        <label class="block font-medium text-slate-700 mb-0.5">Advance Amount ({{ $cur }}) *</label>
                         <input type="number" step="100" wire:model="adv_amount" required class="w-full px-2 py-1 bg-white border border-slate-300 rounded font-mono">
                     </div>
 
@@ -261,8 +264,8 @@
                 <div class="p-6 text-xs text-slate-800 space-y-4 print-break-inside-avoid">
                     <!-- Agency Header -->
                     <div class="text-center border-b pb-3">
-                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-tight">{{ \App\Models\Setting::get('agency_name', 'thrumble.security-agency') }}</h2>
-                        <p class="text-[11px] text-slate-600">Plot 42, G.S. Road, Christian Basti, Guwahati, Assam - 781005 &bull; Reg: 18AABCG1234F1Z8</p>
+                        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-tight">{{ \App\Models\Setting::get('agency_name', config('branding.name')) }}</h2>
+                        <p class="text-[11px] text-slate-600">{{ \App\Models\Setting::get('agency_address', \App\Support\CountryProfile::fullAddress()) }} &bull; {{ \App\Support\CountryProfile::taxIdLabel() }}: {{ \App\Models\Setting::get('agency_gstin', \App\Support\CountryProfile::taxId()) ?: 'N/A' }}</p>
                         <p class="text-[11px] font-bold text-slate-800 mt-1 uppercase underline tracking-wider">Salary Pay Slip for {{ $selectedPayroll->period }}</p>
                     </div>
 
@@ -272,7 +275,7 @@
                             <div><span class="text-slate-500">Guard Name:</span> <span class="font-bold text-slate-900">{{ $selectedPayroll->securityGuard->full_name }}</span></div>
                             <div><span class="text-slate-500">Guard ID:</span> <span class="font-mono font-semibold">{{ $selectedPayroll->securityGuard->guard_code }}</span></div>
                             <div><span class="text-slate-500">Designation:</span> <span>{{ $selectedPayroll->securityGuard->designation }}</span></div>
-                            <div><span class="text-slate-500">Bank Name:</span> <span>{{ $selectedPayroll->securityGuard->bank_name ?? 'SBI' }}</span></div>
+                            <div><span class="text-slate-500">Bank Name:</span> <span>{{ $selectedPayroll->securityGuard->bank_name ?? '—' }}</span></div>
                             <div><span class="text-slate-500">Bank A/C:</span> <span class="font-mono">{{ $selectedPayroll->securityGuard->account_number ?? '—' }}</span></div>
                         </div>
                         <div class="space-y-1">
@@ -290,35 +293,35 @@
                             <thead>
                                 <tr class="bg-slate-100 border-b border-slate-300 font-bold text-slate-700">
                                     <th class="p-2 text-left w-1/2">Earnings (Credits)</th>
-                                    <th class="p-2 text-right">Amount (₹)</th>
+                                    <th class="p-2 text-right">Amount ({{ $cur }})</th>
                                     <th class="p-2 text-left border-l border-slate-300 w-1/2">Deductions (Debits)</th>
-                                    <th class="p-2 text-right">Amount (₹)</th>
+                                    <th class="p-2 text-right">Amount ({{ $cur }})</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-200">
                                 <tr>
                                     <td class="p-2">Basic Salary Earned</td>
-                                    <td class="p-2 text-right font-mono">₹{{ number_format($selectedPayroll->basic_salary, 2) }}</td>
+                                    <td class="p-2 text-right font-mono">{{ $cur }}{{ number_format($selectedPayroll->basic_salary, 2) }}</td>
                                     <td class="p-2 border-l border-slate-200">Salary Advance Recovery</td>
-                                    <td class="p-2 text-right font-mono text-rose-700">₹{{ number_format($selectedPayroll->advance_deductions, 2) }}</td>
+                                    <td class="p-2 text-right font-mono text-rose-700">{{ $cur }}{{ number_format($selectedPayroll->advance_deductions, 2) }}</td>
                                 </tr>
                                 <tr>
                                     <td class="p-2">Special Duty Allowances</td>
-                                    <td class="p-2 text-right font-mono">₹{{ number_format($selectedPayroll->allowances, 2) }}</td>
+                                    <td class="p-2 text-right font-mono">{{ $cur }}{{ number_format($selectedPayroll->allowances, 2) }}</td>
                                     <td class="p-2 border-l border-slate-200">Leave Deductions / LOP</td>
-                                    <td class="p-2 text-right font-mono text-rose-700">₹{{ number_format($selectedPayroll->leave_deductions, 2) }}</td>
+                                    <td class="p-2 text-right font-mono text-rose-700">{{ $cur }}{{ number_format($selectedPayroll->leave_deductions, 2) }}</td>
                                 </tr>
                                 <tr>
                                     <td class="p-2">Overtime Duty ({{ (float)$selectedPayroll->overtime_hours }} hrs)</td>
-                                    <td class="p-2 text-right font-mono">₹{{ number_format($selectedPayroll->overtime_amount, 2) }}</td>
+                                    <td class="p-2 text-right font-mono">{{ $cur }}{{ number_format($selectedPayroll->overtime_amount, 2) }}</td>
                                     <td class="p-2 border-l border-slate-200">Other Deductions / Uniform</td>
-                                    <td class="p-2 text-right font-mono text-rose-700">₹{{ number_format($selectedPayroll->other_deductions, 2) }}</td>
+                                    <td class="p-2 text-right font-mono text-rose-700">{{ $cur }}{{ number_format($selectedPayroll->other_deductions, 2) }}</td>
                                 </tr>
                                 <tr class="bg-slate-50 font-bold">
                                     <td class="p-2">Total Gross Earnings</td>
-                                    <td class="p-2 text-right font-mono">₹{{ number_format($selectedPayroll->gross_salary, 2) }}</td>
+                                    <td class="p-2 text-right font-mono">{{ $cur }}{{ number_format($selectedPayroll->gross_salary, 2) }}</td>
                                     <td class="p-2 border-l border-slate-200">Total Deductions</td>
-                                    <td class="p-2 text-right font-mono text-rose-700">₹{{ number_format($selectedPayroll->advance_deductions + $selectedPayroll->leave_deductions + $selectedPayroll->other_deductions, 2) }}</td>
+                                    <td class="p-2 text-right font-mono text-rose-700">{{ $cur }}{{ number_format($selectedPayroll->advance_deductions + $selectedPayroll->leave_deductions + $selectedPayroll->other_deductions, 2) }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -328,10 +331,13 @@
                     <div class="p-3 bg-slate-900 text-white rounded flex items-center justify-between">
                         <div>
                             <span class="text-xs uppercase tracking-wider text-slate-300">Net Take-Home Salary</span>
-                            <span class="text-[10px] text-slate-400 block">Subject to applicable Indian labour regulations</span>
+                            <span class="text-[10px] text-slate-400 block">Subject to applicable local labour regulations</span>
                         </div>
-                        <span class="text-xl font-bold font-mono text-amber-400">₹{{ number_format($selectedPayroll->net_salary, 2) }}</span>
+                        <span class="text-xl font-bold font-mono text-amber-400">{{ $cur }}{{ number_format($selectedPayroll->net_salary, 2) }}</span>
                     </div>
+                    @if (filled(config('branding.powered_by')))
+                        <div class="text-center text-[10px] text-slate-400">{{ config('branding.powered_by') }}</div>
+                    @endif
 
                     <!-- Signatures -->
                     <div class="pt-8 flex justify-between text-center text-xs">

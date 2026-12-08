@@ -1,4 +1,5 @@
 <div class="space-y-3.5">
+    @php $cur = \App\Models\Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol()); @endphp
     <div class="bg-white p-3 rounded border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-2">
             <div class="relative w-48">
@@ -27,7 +28,7 @@
         <div class="flex items-center space-x-3">
             <div class="text-right">
                 <span class="text-[10px] text-slate-500 uppercase block">Filtered Total</span>
-                <span class="font-bold text-sm text-rose-700">₹{{ number_format($totalFiltered, 2) }}</span>
+                <span class="font-bold text-sm text-rose-700">{{ $cur }}{{ number_format($totalFiltered, 2) }}</span>
             </div>
             <button wire:click="openCreateModal" class="px-3 py-1.5 rounded text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white cursor-pointer">
                 + Record Expense
@@ -45,7 +46,7 @@
                         <th>Payee / Vendor</th>
                         <th>Description</th>
                         <th>Mode & Ref</th>
-                        <th class="text-right">Amount (₹)</th>
+                        <th class="text-right">Amount ({{ $cur }})</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -66,7 +67,7 @@
                                 <span class="text-xs text-slate-700 capitalize">{{ str_replace('_', ' ', $exp->payment_mode) }}</span>
                                 <span class="text-[10px] text-slate-400 font-mono block">{{ $exp->reference_number ?? '' }}</span>
                             </td>
-                            <td class="text-right font-bold text-slate-900 font-mono">₹{{ number_format($exp->amount, 2) }}</td>
+                            <td class="text-right font-bold text-slate-900 font-mono">{{ $cur }}{{ number_format($exp->amount, 2) }}</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="text-center py-6 text-xs text-slate-500">No expenses found.</td></tr>
@@ -110,7 +111,7 @@
                             </select>
                         </div>
                         <div>
-                            <label class="block font-medium text-slate-700 mb-0.5">Amount (₹) *</label>
+                            <label class="block font-medium text-slate-700 mb-0.5">Amount ({{ $cur }}) *</label>
                             <input type="number" step="0.01" wire:model="amount" required class="w-full px-2 py-1 bg-white border border-slate-300 rounded font-bold">
                         </div>
                     </div>

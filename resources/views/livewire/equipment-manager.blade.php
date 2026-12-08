@@ -1,4 +1,5 @@
 <div class="space-y-3.5">
+    @php $cur = \App\Models\Setting::get('currency_symbol', \App\Support\CountryProfile::currencySymbol()); @endphp
 
     <!-- TOP CONTROLS & TABS BAR -->
     <div class="bg-white p-3 rounded border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
@@ -85,7 +86,7 @@
                                         <div class="text-xs text-slate-700 font-medium">{{ $asn->return_date->format('d M Y') }}</div>
                                         <span class="text-[10px] text-slate-500">{{ $asn->condition_on_return ?? 'Returned' }}</span>
                                         @if ($asn->penalty_amount > 0)
-                                            <span class="text-[10px] text-rose-600 font-bold block">Penalty: ₹{{ number_format($asn->penalty_amount) }}</span>
+                                            <span class="text-[10px] text-rose-600 font-bold block">Penalty: {{ $cur }}{{ number_format($asn->penalty_amount) }}</span>
                                         @endif
                                     @else
                                         <span class="text-slate-400 text-xs">With Guard</span>
@@ -172,7 +173,7 @@
                                 <td>
                                     <span class="font-medium text-slate-700 text-xs">{{ $issuedQty }} In Duty</span>
                                 </td>
-                                <td><span class="font-mono text-xs text-slate-800">₹{{ number_format($item->unit_cost) }}</span></td>
+                                <td><span class="font-mono text-xs text-slate-800">{{ $cur }}{{ number_format($item->unit_cost) }}</span></td>
                                 <td><span class="text-xs text-slate-600">{{ $item->condition_status }}</span></td>
                             </tr>
                         @endforeach
@@ -276,7 +277,7 @@
                     </div>
 
                     <div>
-                        <label class="block font-medium text-slate-700 mb-0.5">Penalty / Replacement Charge (₹)</label>
+                        <label class="block font-medium text-slate-700 mb-0.5">Penalty / Replacement Charge ({{ $cur }})</label>
                         <input type="number" step="10" wire:model="penalty_amount" placeholder="0 if returned normal" class="w-full px-2 py-1 bg-white border border-slate-300 rounded font-mono">
                     </div>
 
@@ -338,7 +339,7 @@
                             <input type="number" min="1" wire:model="total_quantity" required class="w-full px-2 py-1 bg-white border border-slate-300 rounded">
                         </div>
                         <div>
-                            <label class="block font-medium text-slate-700 mb-0.5">Unit Cost (₹) *</label>
+                            <label class="block font-medium text-slate-700 mb-0.5">Unit Cost ({{ $cur }}) *</label>
                             <input type="number" step="10" wire:model="unit_cost" required class="w-full px-2 py-1 bg-white border border-slate-300 rounded">
                         </div>
                     </div>

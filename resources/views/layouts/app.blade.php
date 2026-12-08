@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Dashboard' }} - {{ \App\Models\Setting::get('agency_name', 'thrumble.security-agency') }}</title>
+    <title>{{ $title ?? 'Dashboard' }} - {{ \App\Models\Setting::get('agency_name', config('branding.name')) }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -34,8 +34,8 @@
                     </svg>
                 </div>
                 <div class="truncate">
-                    <span class="font-bold text-xs text-slate-900 block leading-tight truncate">{{ \App\Models\Setting::get('software_logo_name', 'thrumble.security-agency') }}</span>
-                    <span class="text-[10px] text-slate-500 font-medium tracking-tight">Agency Manager</span>
+                    <span class="font-bold text-xs text-slate-900 block leading-tight truncate">{{ \App\Models\Setting::get('software_logo_name', config('branding.name')) }}</span>
+                    <span class="text-[10px] text-slate-500 font-medium tracking-tight truncate block">{{ \App\Models\Setting::get('agency_tagline') ?: config('branding.tagline') }}</span>
                 </div>
             </a>
             <button @click="sidebarOpen = false" class="lg:hidden text-slate-400 hover:text-slate-600 p-1">
@@ -165,12 +165,28 @@
                 @yield('content')
             </div>
             <footer class="mt-6 pt-3 border-t border-slate-200 text-[11px] text-slate-500 flex flex-wrap items-center justify-between gap-2 no-print">
-                <span>&copy; {{ date('Y') }} thrumble.security-agency</span>
-                <span>
-                    Developed by <a href="https://www.attrixtech.com" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 underline">Attrix Technologies</a>
-                    &bull;
-                    Marketing by <a href="https://www.infusionn.in" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 underline">Infusionn Pvt. Ltd.</a>
-                </span>
+                <span>{{ config('branding.footer.copyright') ?: ('© ' . date('Y') . ' ' . config('branding.name')) }}</span>
+                @if (config('branding.footer.show_credits') && (filled(config('branding.footer.credit_text')) || filled(config('branding.footer.secondary_credit_text'))))
+                    <span>
+                        @if (filled(config('branding.footer.credit_text')))
+                            @if (filled(config('branding.footer.credit_url')))
+                                <a href="{{ config('branding.footer.credit_url') }}" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 underline">{{ config('branding.footer.credit_text') }}</a>
+                            @else
+                                <span class="font-medium text-slate-700">{{ config('branding.footer.credit_text') }}</span>
+                            @endif
+                        @endif
+                        @if (filled(config('branding.footer.credit_text')) && filled(config('branding.footer.secondary_credit_text')))
+                            &bull;
+                        @endif
+                        @if (filled(config('branding.footer.secondary_credit_text')))
+                            @if (filled(config('branding.footer.secondary_credit_url')))
+                                <a href="{{ config('branding.footer.secondary_credit_url') }}" target="_blank" rel="noopener noreferrer" class="font-medium text-slate-700 hover:text-slate-900 underline">{{ config('branding.footer.secondary_credit_text') }}</a>
+                            @else
+                                <span class="font-medium text-slate-700">{{ config('branding.footer.secondary_credit_text') }}</span>
+                            @endif
+                        @endif
+                    </span>
+                @endif
             </footer>
         </main>
     </div>
