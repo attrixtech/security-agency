@@ -1,22 +1,10 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "thrumble/security-agency",
+    "name": "security-operations/security-agency",
     "type": "project",
-    "description": "thrumble.security-agency — Security Agency Management Software. Developed by Attrix Technologies, marketed by Infusionn Pvt. Ltd.",
-    "keywords": ["laravel", "security-agency", "thrumble"],
+    "description": "Security Operations Suite — Security Guard & Patrol Management Software.",
+    "keywords": ["laravel", "security-agency", "security-operations"],
     "license": "MIT",
-    "authors": [
-        {
-            "name": "Attrix Technologies",
-            "homepage": "https://www.attrixtech.com",
-            "role": "Developer"
-        },
-        {
-            "name": "Infusionn Pvt. Ltd.",
-            "homepage": "https://www.infusionn.in",
-            "role": "Marketing"
-        }
-    ],
     "require": {
         "php": "^8.3",
         "laravel/framework": "^13.17",

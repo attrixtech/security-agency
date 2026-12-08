@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'thrumble.security-agency'),
+    'name' => env('APP_NAME', 'Security Operations Suite'),
 
     /*
     |--------------------------------------------------------------------------

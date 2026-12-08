@@ -1,4 +1,4 @@
-# Project: thrumble.security-agency
+# Project: Security Operations Suite
 
 Build a complete, lightweight Security Agency Management Software using Laravel, MySQL, Livewire and Tailwind CSS.
 
